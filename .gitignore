@@ -1,0 +1,36 @@
+﻿# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded audio and local data
+uploads/
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Draw.io backups
+*.drawio.bkp
+.$*.drawio.bkp
