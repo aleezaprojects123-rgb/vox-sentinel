@@ -2,8 +2,8 @@
 
 **An AI-driven acoustic intelligence system, built as an Advanced Database Management Systems (ADBMS) project on MongoDB.**
 
-> **Project status: Phase 4 — Aggregation & Reporting (in progress).**
-> Phases 1–3 are complete: requirements and design, the `VoxSentinel` setup and demo data, and the CRUD and advanced query scripts. Phase 4 adds `mongosh` aggregation pipelines for reporting. Schema validation, indexes, the backend, and AI analysis are not implemented yet.
+> **Project status: Phase 5 — Schema Validation, Indexing & Optimization (complete, final review pending).**
+> Phases 1–4 are complete: requirements and design, the `VoxSentinel` setup and demo data, CRUD and advanced queries, and aggregation reports. Phase 5 adds JSON Schema validators, 7 indexes, and an `explain()` comparison; they are applied to the `VoxSentinel` database. The backend, the web application, and AI analysis are not implemented yet.
 
 ## Overview
 
@@ -79,7 +79,7 @@ Full details and the embedding vs referencing justification are in [docs/databas
 ```
 vox-sentinel/
 ├── db/
-│   ├── schemas/        # Schema validation scripts (Phase 5)
+│   ├── schemas/        # Phase 5: JSON Schema validators and indexes
 │   ├── queries/        # Phase 3: CRUD and advanced query scripts
 │   ├── seed/           # Phase 2: setup, demo seed data, verification
 │   └── aggregations/   # Phase 4: aggregation and reporting pipelines
@@ -91,7 +91,7 @@ vox-sentinel/
 │   ├── requirements.md
 │   ├── database-design.md
 │   └── ERD.drawio
-├── tests/              # Database tests (from Phase 3 onward)
+├── tests/              # Database tests (Phase 5: validation tests)
 ├── .gitignore
 └── README.md
 ```
@@ -105,8 +105,8 @@ Empty folders contain a `.gitkeep` placeholder so Git tracks them. The HTML/CSS/
 | 1 | Requirements & Database Design: structure, requirements, design docs, ERD | 1, 2 | Complete |
 | 2 | MongoDB Foundation: setup script, fictional seed data, verification | — | Complete |
 | 3 | CRUD & Advanced Queries | 3 | Complete |
-| 4 | Aggregation & Reporting | 4 | **In progress** |
-| 5 | Schema Validation, Indexing & Optimization (including `explain()` comparison) | 5, 6 | Planned |
+| 4 | Aggregation & Reporting | 4 | Complete |
+| 5 | Schema Validation, Indexing & Optimization (including `explain()` comparison) | 5, 6 | Complete (final review pending) |
 | 6 | Python Backend & Web Application (FastAPI, PyMongo, HTML/CSS/JavaScript) | — | Planned |
 | 7 | Audio Processing & AI Intelligence (FFmpeg, Whisper, deepfake model, rule engine) | — | Planned |
 | 8 | Complete Integration | — | Planned |
@@ -192,7 +192,7 @@ mongosh "mongodb://localhost:27017" --file db/queries/02_filtering.js
 
 Scripts 02–06 are read-only. Script 01 writes, but only to its own demo documents, and it deletes them again before it finishes. Each read query prints `[OK]` when its result count matches the unmodified Phase 2 seed data.
 
-## Phase 4 — Aggregation & Reporting (in progress)
+## Phase 4 — Aggregation & Reporting (complete)
 
 Aggregation pipelines are in `db/aggregations/` and run with `mongosh` against the seeded `VoxSentinel` database. All of them are read-only. Voice authenticity (`voice_analysis`), scam content (`scam_analysis`), and risk (`risk_assessment`) are always reported as separate dimensions. The full list is in [docs/aggregation-catalogue.md](docs/aggregation-catalogue.md).
 
@@ -212,6 +212,36 @@ mongosh "mongodb://localhost:27017" --file db/aggregations/04_voice_vs_scam_repo
 
 Each report prints `[OK]` when its row count matches the unmodified Phase 2 seed data.
 
+## Phase 5 — Schema Validation, Indexing & Optimization (complete, final review pending)
+
+All scripts are `mongosh` scripts and are run from the repository root (they use `load()` with paths relative to it). Full details, rules, test results, and explain results are in [docs/validation-index-performance.md](docs/validation-index-performance.md).
+
+| Script | Purpose |
+|---|---|
+| `db/schemas/validators.js` | The four `$jsonSchema` validators and their provisional enum values; definitions only |
+| `db/schemas/01_apply_validators.js` | Checks that existing documents conform, then applies the validators (`strict`, action `error`) with `collMod`; idempotent |
+| `tests/01_validation_tests.js` | 151 validation tests on a temporary database; the real database is only read |
+| `db/schemas/02_create_indexes.js` | Creates the 7 justified indexes; idempotent and conflict-safe |
+| `db/queries/07_explain_comparison.js` | Read-only `explain("executionStats")` comparison of representative queries |
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/schemas/01_apply_validators.js
+```
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/schemas/02_create_indexes.js
+```
+
+```bash
+mongosh "mongodb://localhost:27017" --file tests/01_validation_tests.js
+```
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/queries/07_explain_comparison.js
+```
+
+The dataset is intentionally small, so the explain results show index use (collection scan vs index scan, documents and keys examined), not large speed-ups. The voice, scam, and risk labels and the risk score are still **provisional**; final thresholds are to be evaluated after the AI detector and rule engine exist (Phase 7).
+
 ## Documentation
 
 - [Requirements analysis](docs/requirements.md)
@@ -219,3 +249,4 @@ Each report prints `[OK]` when its row count matches the unmodified Phase 2 seed
 - [ERD (Draw.io)](docs/ERD.drawio)
 - [Query catalogue (Phase 3)](docs/query-catalogue.md)
 - [Aggregation catalogue (Phase 4)](docs/aggregation-catalogue.md)
+- [Validation, indexing and performance (Phase 5)](docs/validation-index-performance.md)
