@@ -2,8 +2,8 @@
 
 **An AI-driven acoustic intelligence system, built as an Advanced Database Management Systems (ADBMS) project on MongoDB.**
 
-> **Project status: Phase 2 — MongoDB Foundation.**
-> Phase 1 (Requirements & Database Design) is complete. Phase 2 adds reproducible `mongosh` setup, fictional demo data, and verification scripts for the `VoxSentinel` database. Queries, aggregation, validation, indexes, the backend, and AI analysis are not implemented yet.
+> **Project status: Phase 3 — CRUD & Advanced Queries (in progress).**
+> Phase 1 (Requirements & Database Design) is complete. Phase 2 (MongoDB Foundation) is complete: reproducible `mongosh` setup, fictional demo data, and verification scripts for the `VoxSentinel` database. Phase 3 adds `mongosh` query scripts for CRUD, filtering, projection, sorting, nested-field, array, and `$lookup` queries. Aggregation reports, validation, indexes, the backend, and AI analysis are not implemented yet.
 
 ## Overview
 
@@ -80,7 +80,7 @@ Full details and the embedding vs referencing justification are in [docs/databas
 vox-sentinel/
 ├── db/
 │   ├── schemas/        # Schema validation scripts (Phase 5)
-│   ├── queries/        # CRUD and advanced queries (Phase 3)
+│   ├── queries/        # Phase 3: CRUD and advanced query scripts
 │   ├── seed/           # Phase 2: setup, demo seed data, verification
 │   └── aggregations/   # Aggregation pipelines (Phase 4)
 ├── app/
@@ -103,8 +103,8 @@ Empty folders contain a `.gitkeep` placeholder so Git tracks them. The HTML/CSS/
 | Phase | Focus | PBL requirement(s) | Status |
 |---|---|---|---|
 | 1 | Requirements & Database Design: structure, requirements, design docs, ERD | 1, 2 | Complete |
-| 2 | MongoDB Foundation: setup script, fictional seed data, verification | — | **Current** |
-| 3 | CRUD & Advanced Queries | 3 | Planned |
+| 2 | MongoDB Foundation: setup script, fictional seed data, verification | — | Complete |
+| 3 | CRUD & Advanced Queries | 3 | **In progress** |
 | 4 | Aggregation & Reporting | 4 | Planned |
 | 5 | Schema Validation, Indexing & Optimization (including `explain()` comparison) | 5, 6 | Planned |
 | 6 | Python Backend & Web Application (FastAPI, PyMongo, HTML/CSS/JavaScript) | — | Planned |
@@ -173,8 +173,28 @@ Two further cases are included on purpose: one recording has two analyses (re-an
 
 References: `audio_submissions.user_id → users._id`, `analyses.audio_id → audio_submissions._id`, and the optional `analyses.scam_analysis.matched_patterns[].pattern_id → scam_patterns._id`.
 
+## Phase 3 — CRUD & Advanced Queries (in progress)
+
+Query scripts are in `db/queries/` and run with `mongosh` against the seeded `VoxSentinel` database. Each query is written as plain filter / projection / sort / pipeline objects so the same logic can later be executed unchanged through PyMongo. The full list of queries is in [docs/query-catalogue.md](docs/query-catalogue.md).
+
+| Script | Content |
+|---|---|
+| `01_crud.js` | Insert, find, update, and delete on isolated demo documents (`_id`s starting `d1`–`d4`); the Phase 2 seed data is never modified |
+| `02_filtering.js` | Filter by user, status, date, language, and risk level |
+| `03_projection_sort_limit.js` | Projection, sorting, limiting, pagination, count, distinct |
+| `04_nested_queries.js` | Dot-notation queries into `voice_analysis`, `transcript`, `risk_assessment`, and `metadata` |
+| `05_array_queries.js` | `matched_patterns` and `keywords` arrays: `$elemMatch`, `$size`, `$all`, `$in`, positional projection |
+| `06_lookup_queries.js` | `$lookup` joins across the referenced collections (join queries only; reports belong to Phase 4) |
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/queries/02_filtering.js
+```
+
+Scripts 02–06 are read-only. Script 01 writes, but only to its own demo documents, and it deletes them again before it finishes. Each read query prints `[OK]` when its result count matches the unmodified Phase 2 seed data.
+
 ## Documentation
 
 - [Requirements analysis](docs/requirements.md)
 - [Database design](docs/database-design.md)
 - [ERD (Draw.io)](docs/ERD.drawio)
+- [Query catalogue (Phase 3)](docs/query-catalogue.md)
