@@ -2,7 +2,7 @@
 
 **Course:** Advanced Database Management Systems (ADBMS) — Project-Based Learning
 **Database:** MongoDB
-**Phase:** 1 — Foundation and Database Design (documentation only)
+**Phase:** 1 — Requirements & Database Design (documentation only)
 
 ---
 
@@ -111,13 +111,13 @@ Phase 1 delivers the repository structure, requirements analysis, database desig
 
 | # | PBL requirement | How Vox Sentinel fulfils it | Phase |
 |---|---|---|---|
-| 1 | Project domain selection and requirements analysis | Voice-fraud / deepfake-voice detection domain; this document provides the problem statement, objectives, and functional and non-functional requirements. | **1 (this phase)** |
-| 2 | MongoDB collection design with justified embedding and referencing | Four collections. `voice_analysis`, `transcript`, `scam_analysis` (with `matched_patterns` snapshots), and `risk_assessment` are embedded in `analyses`; `user_id` and `audio_id` are references; `scam_patterns` is a separate master collection with an optional `pattern_id` link. Justification in `database-design.md`; diagram in `ERD.drawio`. | **1 (this phase)** |
+| 1 | Project domain selection and requirements analysis | Voice-fraud / deepfake-voice detection domain; this document provides the problem statement, objectives, and functional and non-functional requirements. | **1 (complete)** |
+| 2 | MongoDB collection design with justified embedding and referencing | Four collections. `voice_analysis`, `transcript`, `scam_analysis` (with `matched_patterns` snapshots), and `risk_assessment` are embedded in `analyses`; `user_id` and `audio_id` are references; `scam_patterns` is a separate master collection with an optional `pattern_id` link. Justification in `database-design.md`; diagram in `ERD.drawio`. | **1 (complete)** |
 | 3 | CRUD operations and advanced queries | Scripts in `db/queries/`: insert/read/update/delete for every collection; advanced queries using operators such as `$in`, `$gte`, `$elemMatch`, projection, sorting, and pagination, plus `$lookup` joins. | 3 |
 | 4 | Aggregation pipelines for reports | Scripts in `db/aggregations/`: risk distribution, top scam categories, synthetic-voice rate over time, per-user risk summary, high-risk submissions with user details. | 4 |
-| 5 | Schema validation and indexes | `$jsonSchema` validators in `db/schemas/` for all four collections; single, compound, unique, and multikey indexes matching the query patterns documented in `database-design.md`. | 2 |
+| 5 | Schema validation and indexes | `$jsonSchema` validators in `db/schemas/` for all four collections; single, compound, unique, and multikey indexes matching the query patterns documented in `database-design.md`. | 5 |
 | 6 | Query performance comparison using `explain()` | The same queries run before and after index creation; `executionStats` compared (`COLLSCAN` vs `IXSCAN`, documents examined, execution time) on a larger seeded dataset. | 5 |
-| 7 | Database testing and documentation | Test scripts in `tests/` (validation rejects bad documents, unique indexes enforced, query results match expectations); final documentation in `docs/` and `README.md`. | 6 |
+| 7 | Database testing and documentation | Test scripts in `tests/` (validation rejects bad documents, unique indexes enforced, query results match expectations); final documentation in `docs/` and `README.md`. | Progressive: 3 (CRUD/query tests), 4 (aggregation tests), 5 (validation, index, performance tests), 8 (integration/end-to-end); final report consolidates results |
 
 ## 10. Assumptions and Constraints
 

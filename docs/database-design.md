@@ -1,8 +1,8 @@
 # Vox Sentinel — Database Design
 
-**Status:** Phase 1 — design only. None of the collections, validators, or indexes described here have been created yet. Everything in this document is a plan.
+**Status:** Phase 1 design (approved). The four collections exist in the `VoxSentinel` database and hold fictional demo data (Phase 2). Schema validators and indexes described below are still a plan, to be implemented in Phase 5.
 
-**Database name (planned):** `vox_sentinel`
+**Database name:** `VoxSentinel`
 **Naming convention:** `snake_case` for all collection names and all field names, including embedded objects and their inner fields (`user_id`, `voice_analysis`, `matched_patterns`, `matched_text`).
 
 **Proposed values:** all enum values, risk levels, and score ranges below are *proposals*. The AI model has not been selected, and the risk thresholds have not been established. Detector outputs express likelihood, never certainty.
@@ -228,7 +228,7 @@ The user can always be determined through `analyses.audio_id → audio_submissio
 
 ## 7. Proposed Validation Requirements
 
-*Plan only — not implemented in Phase 1.* Validation will use `$jsonSchema` validators (`validationLevel: "strict"`, `validationAction: "error"`).
+*Plan only — not implemented yet (Phase 5).* Validation will use `$jsonSchema` validators (`validationLevel: "strict"`, `validationAction: "error"`).
 
 | Collection | Planned rules |
 |---|---|
@@ -241,7 +241,7 @@ Rules `$jsonSchema` cannot express — for example "the referenced user or submi
 
 ## 8. Planned Indexes
 
-*Plan only — not implemented in Phase 1.* Each index is justified by an expected query.
+*Plan only — not implemented yet (Phase 5).* Each index is justified by an expected query.
 
 | Collection | Index | Type | Supports |
 |---|---|---|---|

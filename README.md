@@ -2,8 +2,8 @@
 
 **An AI-driven acoustic intelligence system, built as an Advanced Database Management Systems (ADBMS) project on MongoDB.**
 
-> **Project status: Phase 1 — Foundation and Database Design.**
-> The repository structure, requirements, database design, and ERD are complete. No database, code, or AI functionality has been implemented yet.
+> **Project status: Phase 2 — MongoDB Foundation.**
+> Phase 1 (Requirements & Database Design) is complete. Phase 2 adds reproducible `mongosh` setup, fictional demo data, and verification scripts for the `VoxSentinel` database. Queries, aggregation, validation, indexes, the backend, and AI analysis are not implemented yet.
 
 ## Overview
 
@@ -29,19 +29,19 @@ Voice scams and AI voice cloning make it hard for people to trust what they hear
 
 ## Technology Stack
 
-This is the **planned** stack. Phase 1 contains documentation only: no package has been installed and no application code has been written. Only the design tools (Draw.io, VS Code, Git, GitHub) have been used so far.
+This is the **planned** stack. So far only the design tools (Draw.io, VS Code, Git, GitHub) and MongoDB with `mongosh` (for the Phase 2 scripts) have been used. No Python package has been installed and no application code has been written.
 
 | Layer | Technology | Responsibility | Phase |
 |---|---|---|---|
-| Language | Python | Main language for the backend, database interaction, audio processing, and AI integration | 2+ |
+| Language | Python | Main language for the backend, database interaction, audio processing, and AI integration | 6+ |
 | Database | MongoDB Community Server | Central database; stores all project records | 2+ |
 | Database tools | MongoDB Compass | GUI to view and manage databases, collections, documents, indexes, and aggregation pipelines | 2+ |
 | Database tools | mongosh | Shell for commands, CRUD, advanced queries, and aggregation pipelines (Compass's integrated mongosh may be used) | 2+ |
-| Backend | FastAPI | Python framework for the backend API | 7 |
-| Backend | PyMongo | Python driver connecting the application to MongoDB | 7 |
-| Frontend | HTML | Page structure | 7 |
-| Frontend | CSS | Styling and layout | 7 |
-| Frontend | JavaScript | Frontend interactions and communication with the backend API | 7 |
+| Backend | FastAPI | Python framework for the backend API | 6 |
+| Backend | PyMongo | Python driver connecting the application to MongoDB | 6 |
+| Frontend | HTML | Page structure | 6 |
+| Frontend | CSS | Styling and layout | 6 |
+| Frontend | JavaScript | Frontend interactions and communication with the backend API | 6 |
 | Audio / AI | FFmpeg | Audio conversion and preprocessing | 7 |
 | Audio / AI | OpenAI Whisper | Speech transcription | 7 |
 | Audio / AI | Pretrained audio deepfake detection model (to be selected) | Real vs AI-generated voice classification | 7 |
@@ -79,47 +79,56 @@ Full details and the embedding vs referencing justification are in [docs/databas
 ```
 vox-sentinel/
 ├── db/
-│   ├── schemas/        # Schema validation scripts (Phase 2)
+│   ├── schemas/        # Schema validation scripts (Phase 5)
 │   ├── queries/        # CRUD and advanced queries (Phase 3)
-│   ├── seed/           # Sample data (Phase 2)
+│   ├── seed/           # Phase 2: setup, demo seed data, verification
 │   └── aggregations/   # Aggregation pipelines (Phase 4)
 ├── app/
-│   ├── api/            # Backend API (Phase 7)
-│   ├── services/       # Analysis services (Phase 7)
-│   └── utils/          # Helpers (Phase 7)
+│   ├── api/            # Backend API (Phase 6)
+│   ├── services/       # Analysis services (Phases 6–7)
+│   └── utils/          # Helpers (Phase 6 onward)
 ├── docs/
 │   ├── requirements.md
 │   ├── database-design.md
 │   └── ERD.drawio
-├── tests/              # Database tests (Phase 6)
+├── tests/              # Database tests (from Phase 3 onward)
 ├── .gitignore
 └── README.md
 ```
 
-Empty folders contain a `.gitkeep` placeholder so Git tracks them. The HTML/CSS/JavaScript frontend has no folder yet; its location will be decided in Phase 7.
+Empty folders contain a `.gitkeep` placeholder so Git tracks them. The HTML/CSS/JavaScript frontend has no folder yet; its location will be decided when the frontend is built.
 
 ## Development Phases
 
 | Phase | Focus | PBL requirement(s) | Status |
 |---|---|---|---|
-| 1 | Foundation and database design: structure, requirements, design docs, ERD | 1, 2 | **Current** |
-| 2 | Create collections, schema validation, indexes, seed data | 5 | Planned |
-| 3 | CRUD operations and advanced queries | 3 | Planned |
-| 4 | Aggregation pipelines and reports | 4 | Planned |
-| 5 | Query performance comparison using `explain()` | 6 | Planned |
-| 6 | Database testing and final documentation | 7 | Planned |
-| 7 | FastAPI backend, HTML/CSS/JS frontend, and AI integration (FFmpeg, Whisper, deepfake model, rule engine) | — | Planned |
+| 1 | Requirements & Database Design: structure, requirements, design docs, ERD | 1, 2 | Complete |
+| 2 | MongoDB Foundation: setup script, fictional seed data, verification | — | **Current** |
+| 3 | CRUD & Advanced Queries | 3 | Planned |
+| 4 | Aggregation & Reporting | 4 | Planned |
+| 5 | Schema Validation, Indexing & Optimization (including `explain()` comparison) | 5, 6 | Planned |
+| 6 | Python Backend & Web Application (FastAPI, PyMongo, HTML/CSS/JavaScript) | — | Planned |
+| 7 | Audio Processing & AI Intelligence (FFmpeg, Whisper, deepfake model, rule engine) | — | Planned |
+| 8 | Complete Integration | — | Planned |
+
+Database testing and documentation (PBL requirement 7) are built progressively:
+
+- Phase 3: CRUD and query testing
+- Phase 4: aggregation and report testing
+- Phase 5: schema validation, index, and performance testing
+- Phase 8: complete integration and end-to-end testing
+- Final documentation/report: consolidates the database testing evidence and results
 
 ## Setup Prerequisites
 
-Nothing needs to be installed or run in Phase 1. For later phases, install:
+For Phase 2 you need Git, MongoDB Community Server (running), and `mongosh` (items 1–3). The rest is for later phases:
 
 1. [Git](https://git-scm.com/) and a GitHub account
 2. [MongoDB Community Server](https://www.mongodb.com/try/download/community) (running locally on the default port 27017)
 3. [MongoDB Compass](https://www.mongodb.com/products/tools/compass) (includes the integrated mongosh) or a standalone mongosh
 4. [Visual Studio Code](https://code.visualstudio.com/), optionally with the Draw.io Integration extension
 5. [Draw.io Desktop](https://www.drawio.com/) or the VS Code extension to edit `docs/ERD.drawio`
-6. Python 3 (Phase 7 will list Python packages: FastAPI, PyMongo, Whisper, and others)
+6. Python 3 (Phase 6 will list Python packages: FastAPI, PyMongo, Whisper, and others)
 7. [FFmpeg](https://ffmpeg.org/) (Phase 7)
 
 Clone the repository:
@@ -127,6 +136,42 @@ Clone the repository:
 ```bash
 git clone https://github.com/aleezaprojects123-rgb/vox-sentinel.git
 ```
+
+## Phase 2 — Database Setup and Demo Data
+
+The database is named **`VoxSentinel`** and contains exactly four collections: `users`, `audio_submissions`, `analyses`, `scam_patterns`. Scripts are in `db/seed/` and run with `mongosh` from the repository root:
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/seed/00_setup.js
+```
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/seed/01_seed.js
+```
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/seed/02_verify.js
+```
+
+| Script | What it does |
+|---|---|
+| `00_setup.js` | Uses `VoxSentinel` and creates any of the four approved collections that are missing. Never drops anything. Warns about unapproved collections but does not touch them. |
+| `01_seed.js` | Inserts fictional demo data. It first deletes only the demo documents it owns (fixed, deterministic `_id`s) and then re-inserts them, so running it again does not create duplicates. Your own documents are not touched. |
+| `02_verify.js` | Read-only. Checks the database name, that the collections are exactly the four approved ones, prints document counts, and checks that every `user_id`, `audio_id`, and `pattern_id` reference resolves. Exits with code 1 if a check fails. |
+
+**Demo data (all fictional):** 5 users, 10 audio submissions, 10 analyses, 8 scam patterns. Audio files do not exist and are not stored in MongoDB; `audio_url` is only a reference string. Model names, scores, and risk levels are illustrative placeholders, not validated results.
+
+| Scenario | Voice authenticity | Scam content | Example |
+|---|---|---|---|
+| A | likely genuine | none detected | Library pickup notice, dinner plans |
+| B | likely genuine | scam indicators | Fake bank call, "grandchild" message |
+| C | likely synthetic | none detected | Automated clinic reminder |
+| D | likely synthetic | scam indicators | Prize voicemail, fake security alert |
+| E | uncertain or incomplete | — | Noisy call; upload whose transcript failed |
+
+Two further cases are included on purpose: one recording has two analyses (re-analysis), and one submission has no analysis yet.
+
+References: `audio_submissions.user_id → users._id`, `analyses.audio_id → audio_submissions._id`, and the optional `analyses.scam_analysis.matched_patterns[].pattern_id → scam_patterns._id`.
 
 ## Documentation
 
