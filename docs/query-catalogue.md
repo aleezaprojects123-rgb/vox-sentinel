@@ -1,6 +1,6 @@
 # Vox Sentinel — Query Catalogue (Phase 3)
 
-**Status:** Phase 3 in progress. Scripts are in `db/queries/` and run with `mongosh` against the `VoxSentinel` database seeded in Phase 2. The schema is unchanged: no field names, collections, embedding, or references were altered.
+**Status:** Phase 3 complete. Scripts are in `db/queries/` and run with `mongosh` against the `VoxSentinel` database seeded in Phase 2. The schema is unchanged: no field names, collections, embedding, or references were altered.
 
 "Expected" is the number of results on the unmodified Phase 2 seed data (5 users, 10 audio submissions, 10 analyses, 8 scam patterns). Read queries print `[OK]` or `[MISMATCH]` against this number, which will also be reusable for Phase 3 testing.
 

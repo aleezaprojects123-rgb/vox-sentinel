@@ -2,8 +2,8 @@
 
 **An AI-driven acoustic intelligence system, built as an Advanced Database Management Systems (ADBMS) project on MongoDB.**
 
-> **Project status: Phase 3 — CRUD & Advanced Queries (in progress).**
-> Phase 1 (Requirements & Database Design) is complete. Phase 2 (MongoDB Foundation) is complete: reproducible `mongosh` setup, fictional demo data, and verification scripts for the `VoxSentinel` database. Phase 3 adds `mongosh` query scripts for CRUD, filtering, projection, sorting, nested-field, array, and `$lookup` queries. Aggregation reports, validation, indexes, the backend, and AI analysis are not implemented yet.
+> **Project status: Phase 4 — Aggregation & Reporting (in progress).**
+> Phases 1–3 are complete: requirements and design, the `VoxSentinel` setup and demo data, and the CRUD and advanced query scripts. Phase 4 adds `mongosh` aggregation pipelines for reporting. Schema validation, indexes, the backend, and AI analysis are not implemented yet.
 
 ## Overview
 
@@ -82,7 +82,7 @@ vox-sentinel/
 │   ├── schemas/        # Schema validation scripts (Phase 5)
 │   ├── queries/        # Phase 3: CRUD and advanced query scripts
 │   ├── seed/           # Phase 2: setup, demo seed data, verification
-│   └── aggregations/   # Aggregation pipelines (Phase 4)
+│   └── aggregations/   # Phase 4: aggregation and reporting pipelines
 ├── app/
 │   ├── api/            # Backend API (Phase 6)
 │   ├── services/       # Analysis services (Phases 6–7)
@@ -104,8 +104,8 @@ Empty folders contain a `.gitkeep` placeholder so Git tracks them. The HTML/CSS/
 |---|---|---|---|
 | 1 | Requirements & Database Design: structure, requirements, design docs, ERD | 1, 2 | Complete |
 | 2 | MongoDB Foundation: setup script, fictional seed data, verification | — | Complete |
-| 3 | CRUD & Advanced Queries | 3 | **In progress** |
-| 4 | Aggregation & Reporting | 4 | Planned |
+| 3 | CRUD & Advanced Queries | 3 | Complete |
+| 4 | Aggregation & Reporting | 4 | **In progress** |
 | 5 | Schema Validation, Indexing & Optimization (including `explain()` comparison) | 5, 6 | Planned |
 | 6 | Python Backend & Web Application (FastAPI, PyMongo, HTML/CSS/JavaScript) | — | Planned |
 | 7 | Audio Processing & AI Intelligence (FFmpeg, Whisper, deepfake model, rule engine) | — | Planned |
@@ -173,7 +173,7 @@ Two further cases are included on purpose: one recording has two analyses (re-an
 
 References: `audio_submissions.user_id → users._id`, `analyses.audio_id → audio_submissions._id`, and the optional `analyses.scam_analysis.matched_patterns[].pattern_id → scam_patterns._id`.
 
-## Phase 3 — CRUD & Advanced Queries (in progress)
+## Phase 3 — CRUD & Advanced Queries (complete)
 
 Query scripts are in `db/queries/` and run with `mongosh` against the seeded `VoxSentinel` database. Each query is written as plain filter / projection / sort / pipeline objects so the same logic can later be executed unchanged through PyMongo. The full list of queries is in [docs/query-catalogue.md](docs/query-catalogue.md).
 
@@ -192,9 +192,30 @@ mongosh "mongodb://localhost:27017" --file db/queries/02_filtering.js
 
 Scripts 02–06 are read-only. Script 01 writes, but only to its own demo documents, and it deletes them again before it finishes. Each read query prints `[OK]` when its result count matches the unmodified Phase 2 seed data.
 
+## Phase 4 — Aggregation & Reporting (in progress)
+
+Aggregation pipelines are in `db/aggregations/` and run with `mongosh` against the seeded `VoxSentinel` database. All of them are read-only. Voice authenticity (`voice_analysis`), scam content (`scam_analysis`), and risk (`risk_assessment`) are always reported as separate dimensions. The full list is in [docs/aggregation-catalogue.md](docs/aggregation-catalogue.md).
+
+| Script | Reports |
+|---|---|
+| `01_submission_time_reports.js` | Submissions per month, day, hour, app, and format; volume; cumulative totals |
+| `02_risk_reports.js` | Analyses by risk level, level per month, shares, score statistics |
+| `03_scam_reports.js` | Scam category, severity, pattern, and phrase frequency; unused patterns |
+| `04_voice_vs_scam_reports.js` | Voice label vs scam label cross-tab, kept as separate fields |
+| `05_user_activity_reports.js` | Submissions, analyses, and risk per user (users → submissions → analyses) |
+| `06_status_reports.js` | Voice, transcript, and scam analysis statuses; re-analysis; language coverage |
+| `07_combined_reports.js` | Monthly dashboard, `$facet` summary, risk per client app, scam categories per month |
+
+```bash
+mongosh "mongodb://localhost:27017" --file db/aggregations/04_voice_vs_scam_reports.js
+```
+
+Each report prints `[OK]` when its row count matches the unmodified Phase 2 seed data.
+
 ## Documentation
 
 - [Requirements analysis](docs/requirements.md)
 - [Database design](docs/database-design.md)
 - [ERD (Draw.io)](docs/ERD.drawio)
 - [Query catalogue (Phase 3)](docs/query-catalogue.md)
+- [Aggregation catalogue (Phase 4)](docs/aggregation-catalogue.md)
