@@ -2,21 +2,28 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 
+from app.services.analysis_service import AnalysisFailed, analyze_audio
 from app.utils.db import get_database
 from app.utils.ids import parse_object_id
 from app.utils.serialize import as_mongo_datetime, to_jsonable
 
 router = APIRouter(tags=["analyses"])
+log = logging.getLogger("app.analysis")
 
 # Allowed values come from VOX_ENUMS in db/schemas/validators.js (all provisional there).
 RiskLevel = Literal["Safe", "Suspicious", "High Risk"]
 VoiceLabel = Literal["likely_genuine", "likely_synthetic", "uncertain"]
 ScamLabel = Literal["none_detected", "possible_scam", "likely_scam"]
+# Demo scenarios of the simulated analysis (see app/services/analysis_service.py).
+Scenario = Literal["genuine_harmless", "genuine_scam", "synthetic_harmless", "synthetic_scam", "uncertain"]
 
 # The summary view used throughout db/queries/02_filtering.js ("riskView").
 RISK_VIEW = {
@@ -45,6 +52,54 @@ def list_submission_analyses(audio_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Submission not found")
     docs = list(db.analyses.find({"audio_id": oid}).sort([("created_at", 1), ("_id", 1)]))
     return {"audio_id": audio_id, "count": len(docs), "items": to_jsonable(docs)}
+
+
+def _insert_analysis(db, document: dict[str, Any]):
+    return db.analyses.insert_one(document).inserted_id
+
+
+@router.post("/submissions/{audio_id}/analyses", status_code=201)
+def create_simulated_analysis(
+    audio_id: str,
+    scenario: Scenario | None = Query(
+        None,
+        description="DEMO ONLY: force one of the five simulated outcomes. Without it, the outcome is chosen from the file hash.",
+    ),
+) -> JSONResponse:
+    """Run the SIMULATED analysis on a submission and store the result as a new `analyses` document.
+
+    No audio is read and no real transcription or voice detection happens: the result is a labelled placeholder
+    (the risk explanation starts with "[SIMULATED]"). The same file always gives the same result. Calling it again
+    adds another analysis (re-analysis); earlier analyses are never overwritten.
+
+    201 stored (body is the stored document); 404 unknown submission; 422 malformed id or unknown scenario;
+    500 if the simulation or the insert fails, in which case nothing is saved.
+    """
+    # New in step 6.5: a write endpoint, so no db/queries script mirrors it. The submission lookup is the same
+    # findOne on audio_submissions as db/queries/01_crud.js R1; the stored document follows docs/database-design.md
+    # section 4.3, the analyses validator in db/schemas/validators.js and the seed analyses in db/seed/01_seed.js.
+    # Re-analysis: docs/database-design.md section 5 ("a recording can be re-analysed ... without overwriting
+    # the earlier result"), as in the seed data where one submission has two analyses.
+    db = get_database()
+    oid = parse_object_id(audio_id, "audio_id")
+    submission = db.audio_submissions.find_one({"_id": oid})
+    if submission is None:
+        raise HTTPException(status_code=404, detail="Submission not found")
+
+    try:
+        document = analyze_audio(submission, scenario=scenario)
+    except AnalysisFailed as exc:
+        return JSONResponse(status_code=500, content={"detail": {"error": "analysis_failed", "message": f"{exc} Nothing was saved."}})
+    except Exception:  # any unexpected failure: nothing is saved
+        log.exception("simulated analysis failed")
+        return JSONResponse(status_code=500, content={"detail": {"error": "analysis_failed", "message": "The analysis failed. Nothing was saved."}})
+
+    try:
+        document["_id"] = _insert_analysis(db, document)
+    except PyMongoError:
+        log.exception("analysis insert failed")
+        return JSONResponse(status_code=500, content={"detail": {"error": "database_error", "message": "The analysis could not be saved."}})
+    return JSONResponse(status_code=201, content=to_jsonable(document), headers={"Location": f"/submissions/{audio_id}/analyses"})
 
 
 @router.get("/analyses")

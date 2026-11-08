@@ -3,11 +3,12 @@
 from conftest import SEED_COUNTS
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
-# The one write route so far (step 6.4): uploading an audio file creates one audio_submissions document.
-ALLOWED_WRITE_ROUTES = {("POST", "/submissions")}
+# The only write routes so far: uploading an audio file (step 6.4) creates one audio_submissions document,
+# and running the simulated analysis (step 6.5) creates one analyses document.
+ALLOWED_WRITE_ROUTES = {("POST", "/submissions"), ("POST", "/submissions/{audio_id}/analyses")}
 
 
-def test_only_the_upload_route_accepts_a_write_method(client):
+def test_only_the_upload_and_analysis_routes_accept_a_write_method(client):
     # The OpenAPI schema lists every real route. (app.routes is not enough: included routers
     # appear there as opaque wrapper objects, which would make this check pass without looking.)
     paths = client.get("/openapi.json").json()["paths"]

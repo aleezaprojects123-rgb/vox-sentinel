@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.4.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), and the audio upload (`POST /submissions`) exist. Creating analyses, reports, and the web page are not built yet.
+**Status: steps 6.1 to 6.5.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), and a **simulated** analysis (`POST /submissions/{audio_id}/analyses`) exist. Reports and the web page are not built yet. No real transcription or voice detection exists yet (Phase 7).
 
 ## What you need first
 
@@ -131,9 +131,44 @@ This 48000 is an assumption about decoding, not a value read from the file. Anyt
 
 `mutagen` checks the header and structure, not a full decode. Real decoding also comes with FFmpeg in Phase 7.
 
+## Simulated analysis (step 6.5): `POST /submissions/{audio_id}/analyses`
+
+**This is a simulation, not an analysis.** No audio is read, nothing is transcribed, and no voice detection runs. The endpoint stores one complete, clearly labelled placeholder `analyses` document so the rest of the system (reports, the web page, searches) has realistic data to work with until Phase 7.
+
+```bash
+curl -X POST http://127.0.0.1:8000/submissions/<submission id>/analyses
+```
+
+- **404** if the submission does not exist, **422** for a malformed id or an unknown `scenario`, **201** with the stored document otherwise.
+- **How the result is chosen:** deterministically from the submission's `file_hash` (nothing else is used, the audio file is not opened). The same file always gets the same result, apart from `created_at`. The confidence and score also come from the hash, inside a range per scenario.
+- **`?scenario=` is DEMO ONLY.** It forces one of the five outcomes below, for demos and tests. It does not exist in a real analysis and will be removed when Phase 7 replaces the simulation.
+- **Re-analysis:** `docs/database-design.md` section 5 says a submission can be re-analysed "without overwriting the earlier result" (the seed data has a submission with two analyses). So every call adds a **new** analysis document and never changes an earlier one. Because the result comes from the hash, re-running the same file adds an identical result with a new `_id` and `created_at`.
+- **Failure:** if the simulation or the insert fails, nothing is saved and an error is returned (`500`, `analysis_failed` or `database_error`). There is no rule for partial results yet.
+
+| Scenario | Voice (`voice_analysis.label`) | Scam (`scam_analysis.label`) | `risk_assessment.level` | Provisional score range |
+|---|---|---|---|---|
+| `genuine_harmless` | `likely_genuine` | `none_detected` | `Safe` | 5-15 |
+| `genuine_scam` | `likely_genuine` | `likely_scam` (4 matches) | `High Risk` | 80-90 |
+| `synthetic_harmless` | `likely_synthetic` | `none_detected` | `Suspicious` | 40-50 |
+| `synthetic_scam` | `likely_synthetic` | `likely_scam` (4 matches) | `High Risk` | 90-98 |
+| `uncertain` | `uncertain` (status `completed`) | `none_detected` | `Suspicious` | 30-40 |
+
+Project rules the scenarios follow: voice and scam content are independent results and only `risk_assessment` combines them. A **synthetic voice alone never means scam** (`synthetic_harmless` has no matches and is not High Risk), and a **genuine voice never hides scam indicators** (`genuine_scam` keeps its matches and is High Risk). The levels match the seed data.
+
+What every simulated document says about itself:
+
+- `risk_assessment.explanation` (and the recommendation) start with **`[SIMULATED]`** and say that no audio was analysed.
+- `transcript.text` starts with `[SIMULATED SAMPLE TEXT - fictional, not a real transcript]` and is made-up text. No word timings or transcript confidence are stored, because nothing was transcribed.
+- `voice_analysis.model_name` is `simulated-voice-detector-v0`. The confidence is a fictional number.
+- `matched_patterns` are snapshots (`category`, `severity`, `matched_text`) with categories and severities taken from the seed catalogue. They carry no `pattern_id` and no `start_sec` (both optional in the design), because the simulation does not read the `scam_patterns` collection or any timings.
+
+**Provisional values.** Risk levels, scores and labels are provisional, exactly as in `docs/database-design.md`: the real thresholds are decided after the detector and rule engine exist (Phase 7). In the simulation Safe is below 20, Suspicious is 20-79 and High Risk is 80 and above, only to be consistent with the seed data.
+
+**Phase 7.** All of this lives in one function, `analyze_audio(submission)` in `app/services/analysis_service.py`. It does not touch the database, so Phase 7 can replace its inside (FFmpeg, Whisper, the voice model, the rule engine) without changing the endpoint or any database code.
+
 ## Run the tests
 
-The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
+The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
 
 ```bash
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -151,6 +186,7 @@ app/
 ├── config.py      settings (environment variables / .env)
 ├── api/           routers: users, submissions, analyses, scam_patterns
 ├── services/
+│   ├── analysis_service.py     analyze_audio(): the simulated analysis (Phase 7 replaces its inside)
 │   └── submission_service.py   saving an upload and creating its submission
 ├── utils/
 │   ├── audio.py     reading real audio metadata with mutagen
