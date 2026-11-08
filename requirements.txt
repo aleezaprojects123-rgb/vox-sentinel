@@ -1,0 +1,17 @@
+# Vox Sentinel - Python packages for the Phase 6 backend.
+# Python 3.12 is used for this project (virtual environment at .venv).
+# Only direct dependencies are pinned; their own dependencies are chosen by pip.
+# Versions were checked with a pip dry run under Python 3.12.10.
+#
+# Install:  .venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# Not listed yet (Phase 7): openai-whisper, torch, transformers, FFmpeg bindings.
+# Not listed yet (Phase 6 tests): pytest, httpx.
+
+fastapi==0.162.2          # the web API
+uvicorn==0.54.0           # the server that runs the API
+pymongo==4.19.0           # MongoDB driver
+pydantic==2.14.3          # request/response models (also installed by FastAPI)
+python-multipart==0.0.33  # file uploads (used by the upload endpoint later)
+python-dotenv==1.2.4      # reads settings from a local .env file
+mutagen==1.48.1           # audio duration, sample rate, channels (used by the upload endpoint later)
