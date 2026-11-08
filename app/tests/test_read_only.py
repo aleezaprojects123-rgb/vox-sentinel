@@ -1,25 +1,28 @@
-"""Step 6.3 is read-only: no route may accept a write, and the data must not change."""
+"""Only the upload endpoint may write. Every other route is read-only, and the data must not change."""
 
 from conftest import SEED_COUNTS
 
-READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+# The one write route so far (step 6.4): uploading an audio file creates one audio_submissions document.
+ALLOWED_WRITE_ROUTES = {("POST", "/submissions")}
 
 
-def test_no_route_accepts_a_write_method(client):
-    from app.main import app
+def test_only_the_upload_route_accepts_a_write_method(client):
+    # The OpenAPI schema lists every real route. (app.routes is not enough: included routers
+    # appear there as opaque wrapper objects, which would make this check pass without looking.)
+    paths = client.get("/openapi.json").json()["paths"]
+    assert len(paths) >= 9  # health + the 7 read endpoints + the upload endpoint
+    found = {(method.upper(), path) for path, item in paths.items() for method in item if method.upper() in WRITE_METHODS}
+    assert found == ALLOWED_WRITE_ROUTES
 
-    for route in app.routes:
-        methods = getattr(route, "methods", None)
-        if methods:
-            assert not (methods & WRITE_METHODS), f"{route.path} accepts {methods & WRITE_METHODS}"
 
-
-def test_write_requests_are_rejected_with_405(client, users_by_email):
+def test_other_write_requests_are_rejected_with_405(client, users_by_email):
     user_id = users_by_email["daniel.okafor@example.com"]["_id"]
     assert client.post("/users", json={"name": "x"}).status_code == 405
     assert client.delete(f"/users/{user_id}").status_code == 405
     assert client.put("/analyses", json={}).status_code == 405
+    assert client.post("/analyses", json={}).status_code == 405
+    assert client.delete("/submissions/000000000000000000000000").status_code == 405
 
 
 def test_document_counts_are_unchanged_after_the_tests(client):

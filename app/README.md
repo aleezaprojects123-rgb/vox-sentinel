@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.3.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, and the read-only GET endpoints (users, submissions, analyses, scam patterns) exist. Upload, creating analyses, reports, and the web page are not built yet.
+**Status: steps 6.1 to 6.4.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), and the audio upload (`POST /submissions`) exist. Creating analyses, reports, and the web page are not built yet.
 
 ## What you need first
 
@@ -36,6 +36,8 @@ copy .env.example .env
 | `MONGODB_URI` | `mongodb://localhost:27017` | MongoDB server |
 | `MONGODB_DB_NAME` | `VoxSentinel` | Database name (must stay `VoxSentinel`) |
 | `MONGODB_TIMEOUT_MS` | `3000` | How long to wait for MongoDB before reporting it unavailable |
+| `MAX_UPLOAD_MB` | `25` | Largest audio file the upload accepts |
+| `UPLOAD_DIR` | `app/uploads` | Where raw audio is saved (relative to the repository root) |
 
 `.env` is ignored by Git. Never commit passwords or connection strings with credentials.
 
@@ -93,9 +95,45 @@ All are `GET` only. Nothing writes to MongoDB. ObjectIds come back as strings an
 
 `GET /analyses` filters (all optional, combined with AND): `risk_level` (`Safe`, `Suspicious`, `High Risk`), `voice_label`, `scam_label`, `scam_category`, `date_from` (inclusive), `date_to` (exclusive). Answers: `404` for an unknown id, `422` for a malformed id or an invalid value. Interactive documentation is at `/docs`.
 
+## Upload an audio file (step 6.4): `POST /submissions`
+
+The only endpoint that writes. It creates **one `audio_submissions` document and nothing else** (no analysis). Send a multipart form with `user_id` and `file`:
+
+```bash
+curl -X POST http://127.0.0.1:8000/submissions -F "user_id=<24-character user id>" -F "file=@recording.wav"
+```
+
+What it checks and does:
+
+- `user_id` must be a valid id (422) of an existing user (404).
+- Only `wav`, `mp3`, `m4a`, `ogg`, `opus` and `flac` (415). The extension must match what the file really is, and mutagen must be able to read it as audio. Empty files (400), unreadable or corrupt audio and truncated WAVs (422), and files over `MAX_UPLOAD_MB` (413, default 25) are rejected.
+- The original file name is never trusted: it is only kept for display (`file_name`, directory parts removed). The audio is saved under `app/uploads/<random>.<ext>` and `audio_url` stores that relative path. Raw audio never goes into MongoDB. `app/uploads/` is ignored by Git.
+- `file_hash` is the SHA-256 hex digest; `duration`, `file_size`, `sample_rate` and `channels` are plain float / int values, `created_at` is a timezone-aware date, `source_app` is `web_app`, and extras (`original_format`, `sample_rate_source`, `bitrate`, `codec`) live only inside `metadata`. `duration` and `channels` always come from the file: if they cannot be read, the upload is rejected (422, `audio_metadata_unavailable`). `sample_rate` comes from the file header too, with one documented exception: Opus (see below).
+- **Duplicates:** the design (`docs/requirements.md` FR-3, `docs/database-design.md` section 4.2) says `file_hash` is used to detect duplicate uploads, but not what to do. The rule used is: an identical file is answered with `409` and the id of the existing submission, and nothing is stored. There is no index on `file_hash` yet (deferred in `docs/validation-index-performance.md`), so the lookup scans the collection, and the duplicate check is only safe against two uploads at the same moment within one server process.
+- If the database insert fails, the saved file is deleted. If saving the file fails, nothing is inserted.
+
+**Formats and what can be read** (checked with mutagen 1.48.1 on generated files):
+
+| Format | duration | sample_rate | channels | `metadata.sample_rate_source` | Notes |
+|---|---|---|---|---|---|
+| wav | file | file | file | `file_header` | PCM WAV is also checked for truncation |
+| mp3 | file | file | file | `file_header` | length is derived from the stream header and bitrate |
+| m4a | file | file | file | `file_header` | only a hand-built m4a could be tested, no real encoder was available |
+| ogg (Vorbis) | file | file | file | `file_header` | |
+| flac | file | file | file | `file_header` | |
+| **opus** (and `.ogg` holding Opus) | file | **48000 (assumed)** | file | `opus_decoder_default` | see the assumption below |
+
+### The Opus sample-rate assumption
+
+mutagen does not give a sample rate for Opus, but `audio_submissions.sample_rate` is required. Opus audio is decoded at 48000 Hz by default (RFC 7845), so for Opus (including `.ogg` files that hold Opus) the upload stores **`sample_rate: 48000`** and records **`metadata.sample_rate_source: "opus_decoder_default"`**. The sample rate in the Opus header is only the original recording rate (informational), so it is not used. `duration` and `channels` are still read from the file, and an Opus file without them is rejected. Every other format stores `sample_rate_source: "file_header"`.
+
+This 48000 is an assumption about decoding, not a value read from the file. Anything that later reads `sample_rate` should check `metadata.sample_rate_source` first. **Phase 7 (FFmpeg / ffprobe) is meant to replace this assumption** with values read by a real decoder; at that point the Opus rule and this note should be removed.
+
+`mutagen` checks the header and structure, not a full decode. Real decoding also comes with FFmpeg in Phase 7.
+
 ## Run the tests
 
-The tests call the real API against the seeded `VoxSentinel` database. They only send `GET` requests, so nothing is written. If MongoDB is down or the data is not the unmodified Phase 2 seed, they are skipped. Install the test packages, then run from the repository root:
+The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
 
 ```bash
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -112,11 +150,14 @@ app/
 ├── main.py        FastAPI application and the /health endpoint
 ├── config.py      settings (environment variables / .env)
 ├── api/           routers: users, submissions, analyses, scam_patterns
-├── services/      business rules and analysis services (later steps)
+├── services/
+│   └── submission_service.py   saving an upload and creating its submission
 ├── utils/
+│   ├── audio.py     reading real audio metadata with mutagen
 │   ├── db.py        MongoDB connection and the health check
 │   ├── ids.py       safe conversion of id strings to ObjectId
 │   └── serialize.py ObjectId -> string, datetime -> ISO text
+├── uploads/       raw audio saved by the upload (created when needed, ignored by Git)
 └── tests/         pytest tests for every endpoint
 ```
 

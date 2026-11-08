@@ -41,6 +41,9 @@ def client():
         if counts != SEED_COUNTS:
             pytest.skip(f"Database is not the unmodified Phase 2 seed data: {counts}")
         yield test_client
+        # The upload tests write; they must remove everything they create.
+        final = test_client.get("/health").json()["collections"]
+        assert final == SEED_COUNTS, f"the tests left documents behind in VoxSentinel: {final}"
 
 
 @pytest.fixture(scope="session")
