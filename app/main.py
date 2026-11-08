@@ -1,9 +1,10 @@
-"""Vox Sentinel API - entry point (Phase 6, steps 6.1 and 6.2).
+"""Vox Sentinel API - entry point (Phase 6, steps 6.1 to 6.3).
 
 Run from the repository root:
     .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload
 
-Only the health endpoint exists so far. Other endpoints are added in later steps.
+Endpoints so far: /health and the read-only GET endpoints for users, submissions,
+analyses and scam patterns. Upload, analysis creation and reports come in later steps.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.api import analyses, scam_patterns, submissions, users
 from app.utils import db
 
 
@@ -28,6 +30,13 @@ app = FastAPI(
     description="Backend for the Vox Sentinel MongoDB project (Phase 6).",
     lifespan=lifespan,
 )
+
+
+# Step 6.3: read-only endpoints (GET only; nothing here writes to MongoDB).
+app.include_router(users.router)
+app.include_router(submissions.router)
+app.include_router(analyses.router)
+app.include_router(scam_patterns.router)
 
 
 @app.get("/health", tags=["system"])

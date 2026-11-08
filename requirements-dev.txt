@@ -1,0 +1,11 @@
+# Vox Sentinel - extra packages for running the backend tests (Phase 6).
+# Includes everything in requirements.txt.
+#
+# Install:  .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+# Run:      .venv\Scripts\python.exe -m pytest app/tests
+# Versions were checked with a pip dry run under Python 3.12.10.
+
+-r requirements.txt
+
+pytest==9.2.0   # test runner
+httpx==0.28.1   # needed by FastAPI's TestClient

@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 and 6.2 only.** The Python 3.12 environment, the settings, the MongoDB connection, and a `/health` endpoint exist. The other endpoints (users, upload, analyses, scam patterns, reports) and the web page are not built yet.
+**Status: steps 6.1 to 6.3.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, and the read-only GET endpoints (users, submissions, analyses, scam patterns) exist. Upload, creating analyses, reports, and the web page are not built yet.
 
 ## What you need first
 
@@ -77,17 +77,47 @@ Expected answer when everything is fine (HTTP 200):
 
 The health check is read-only (a ping, a collection listing, and document counts). It never writes, and it never returns the connection string.
 
+## Read-only endpoints (step 6.3)
+
+All are `GET` only. Nothing writes to MongoDB. ObjectIds come back as strings and dates as ISO text (`2026-09-21T20:26:00.000Z`, UTC). Each endpoint's code has a comment naming the `db/queries` script whose filter and projection it reuses.
+
+| Endpoint | Returns | Mirrors |
+|---|---|---|
+| `GET /users` (`?email=`) | all users, oldest first | `02_filtering.js` F1, `01_crud.js` R1 |
+| `GET /users/{user_id}` | one user | `01_crud.js` R1 |
+| `GET /users/{user_id}/submissions` | that user's submission history | `02_filtering.js` F1 |
+| `GET /submissions/{audio_id}` | one submission | `01_crud.js` R1 |
+| `GET /submissions/{audio_id}/analyses` | the analysis (or analyses) of a submission | `01_crud.js` R2, `02_filtering.js` F2 |
+| `GET /analyses` | search, paged with `skip` / `limit` | `02_filtering.js` F6-F8, F14-F15, `04_nested_queries.js` N1-N8, `05_array_queries.js` A1, `03_projection_sort_limit.js` G1-G2 |
+| `GET /scam-patterns` (`?language=`, `?category=`, `?severity=`) | the pattern catalogue | `02_filtering.js` F12a, `05_array_queries.js` A18 |
+
+`GET /analyses` filters (all optional, combined with AND): `risk_level` (`Safe`, `Suspicious`, `High Risk`), `voice_label`, `scam_label`, `scam_category`, `date_from` (inclusive), `date_to` (exclusive). Answers: `404` for an unknown id, `422` for a malformed id or an invalid value. Interactive documentation is at `/docs`.
+
+## Run the tests
+
+The tests call the real API against the seeded `VoxSentinel` database. They only send `GET` requests, so nothing is written. If MongoDB is down or the data is not the unmodified Phase 2 seed, they are skipped. Install the test packages, then run from the repository root:
+
+```bash
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+```bash
+.venv\Scripts\python.exe -m pytest app/tests
+```
+
 ## Folder layout
 
 ```
 app/
 ├── main.py        FastAPI application and the /health endpoint
 ├── config.py      settings (environment variables / .env)
-├── api/           routers (added in later steps)
+├── api/           routers: users, submissions, analyses, scam_patterns
 ├── services/      business rules and analysis services (later steps)
 ├── utils/
-│   └── db.py      MongoDB connection and the health check
-└── tests/         API tests (added in later steps)
+│   ├── db.py        MongoDB connection and the health check
+│   ├── ids.py       safe conversion of id strings to ObjectId
+│   └── serialize.py ObjectId -> string, datetime -> ISO text
+└── tests/         pytest tests for every endpoint
 ```
 
 ## Rules this backend must follow (decided for Phase 6)
