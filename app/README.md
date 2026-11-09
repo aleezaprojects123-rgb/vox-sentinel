@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.6, and Phase 7 steps 7.1 and 7.2.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Step 7.1 adds FFmpeg/ffprobe helpers (the upload now reads real audio details with ffprobe when it is installed) and step 7.2 adds a Whisper benchmark tool. **Whisper and the voice detector are not connected to the analysis endpoint yet**, so no real transcription or voice detection happens; results are still simulated. Reports are not built yet.
+**Status: steps 6.1 to 6.6, and Phase 7 steps 7.1 and 7.2.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Step 7.1 adds FFmpeg/ffprobe helpers (the upload now reads real audio details with ffprobe when it is installed) and step 7.2 adds a Whisper benchmark tool. Step 7.3 adds the voice detector (`app/services/voice_detector.py`). **Whisper and the voice detector are not connected to the analysis endpoint yet**, so no real transcription or voice detection happens; results are still simulated. Reports are not built yet.
 
 ## What you need first
 
@@ -41,6 +41,11 @@ copy .env.example .env
 | `FFMPEG_PATH` | empty (use PATH) | Full path to `ffmpeg.exe`, only if you want a specific copy |
 | `FFPROBE_PATH` | empty (use PATH) | Full path to `ffprobe.exe`, only if you want a specific copy |
 | `MEDIA_TIMEOUT_SECONDS` | `60` | How long one ffmpeg / ffprobe call may run before it is stopped |
+| `VOICE_DETECTOR_MODEL` | `garystafford/wav2vec2-deepfake-voice-detector` | Hugging Face model used by the voice detector |
+| `VOICE_MAX_SECONDS` | `15` | Only the first N seconds of a recording are analysed |
+| `VOICE_WINDOW_SECONDS` | `10` | Windows are at most this long |
+| `VOICE_SYNTHETIC_THRESHOLD` | `0.85` | PROVISIONAL: average fake probability at or above this is `likely_synthetic` |
+| `VOICE_GENUINE_THRESHOLD` | `0.15` | PROVISIONAL: at or below this is `likely_genuine` (in between: `uncertain`) |
 
 `.env` is ignored by Git. Never commit passwords or connection strings with credentials.
 
@@ -271,6 +276,24 @@ Two pure-Python building blocks for the real analysis. They use **no AI model, n
   - voice checked alone: `likely_genuine` Suspicious 30, `uncertain` Suspicious 40, `likely_synthetic` Suspicious 50 (a voice result alone is never High Risk).
 - The recommendation then also says that the missing check should be run again.
 
+## Voice detector (step 7.3)
+
+`app/services/voice_detector.py` has `detect_voice(wav16k_path)`, which returns a `voice_analysis` (`label`, `confidence`, `model_name`, `status`, and nothing else, because the validator allows nothing else). It is **not wired into the analysis endpoint yet** and never touches MongoDB.
+
+- **Model:** `garystafford/wav2vec2-deepfake-voice-detector` (Apache-2.0), a wav2vec2 classifier with about 0.3 billion parameters (label 0 = real, 1 = fake), 16 kHz mono input, best on clips of about 2.5 to 13 s. Its training data is small (1,866 clips from 14 source videos and 6 text-to-speech services), so **how well it works on other voices, phone audio or newer voice cloning is unknown**, and a model score is a likelihood, not a certainty.
+- **Packages:** `torch` (CPU build), `transformers` and `numpy` in `requirements-ai.txt` (about 144 MB). `torchaudio`, `librosa` and `soundfile` are not used: the converted audio is a plain 16-bit WAV, read with Python's `wave` module. The **model weights (1,204 MB) download on first use** into the normal Hugging Face cache (`C:\Users\<you>\.cache\huggingface\hub`), never into the repository; the code refuses to load if that cache is configured inside the repository.
+- **Input:** a 16 kHz mono 16-bit WAV, made with `temporary_wav16k_mono()` from `app/utils/media.py`.
+- **What it does:** reads only the **first N seconds** (`VOICE_MAX_SECONDS`, default 15), cuts them into **equal windows of at most `VOICE_WINDOW_SECONDS`** (default 10; so 15 s gives 2 windows of 7.5 s), asks the model for each window's fake probability and **averages** them.
+- **Label thresholds (PROVISIONAL, to be evaluated on real recordings):** average fake probability **>= 0.85: `likely_synthetic`**, **<= 0.15: `likely_genuine`**, anything in between **`uncertain`**. `confidence` is how strongly the model leans the way the label says (the probability for synthetic, 1 minus it for genuine, the larger of the two for uncertain).
+- **Failure never guesses.** If the model cannot be loaded or run, the file is not a 16 kHz mono 16-bit WAV, it is shorter than 1 s, it is silent, or the model returns an invalid number, the result is `status: "failed"` with the placeholder label `uncertain` and **no confidence**. The validator requires some label, but the label of a failed result must never be used as evidence; `assess_risk()` ignores it and treats the voice as *not checked*.
+- **Loaded once, lazily:** the model is loaded on the first call (not at import) and reused. The first load also downloads the weights, so the very first analysis on a new computer takes minutes.
+
+**Benchmark:** `app/tools/detector_benchmark.py` runs the detector on a folder (default `C:\vox-sentinel-testaudio`) using the file name prefix `real_` or `fake_` as the expected label, converts each file with the ffmpeg helper, and prints file, expected label, fake probability, label and seconds, ending with counts of correct, wrong and uncertain. `--speed-only` suppresses the accuracy summary for generated clips. It never writes to MongoDB or the repository.
+
+```bash
+.venv\Scripts\python.exe -m app.tools.detector_benchmark
+```
+
 ## Run the tests
 
 The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. The web-page tests (`test_static.py`) only read: they check that the page and its files are served with the right headers, that nothing in the API changed, and that no static file contains an HTML-injection call (`innerHTML` and similar) or an external URL. **ffprobe in the tests:** since step 7.1 the upload prefers ffprobe, so by default every test runs with ffprobe treated as "unavailable" (the older tests describe the mutagen-only behaviour and must give the same result on a computer without FFmpeg). Tests marked `real_ffprobe` use the real programs (`test_media.py`, `test_upload_ffprobe.py`) and are skipped if FFmpeg is not installed. Open a new terminal after installing FFmpeg so that `PATH` includes it. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
@@ -295,7 +318,8 @@ app/
 │   ├── risk_engine.py          assess_risk(): voice + scam -> risk_assessment (pure Python, not wired in yet)
 │   ├── scam_pattern_loader.py  read-only loader of the scam_patterns catalogue
 │   ├── scam_rules.py           analyze_scam_content(): the scam rule engine (pure Python, not wired in yet)
-│   └── submission_service.py   saving an upload and creating its submission
+│   ├── submission_service.py   saving an upload and creating its submission
+│   └── voice_detector.py       detect_voice(): the wav2vec2 voice detector (not wired in yet)
 ├── utils/
 │   ├── audio.py     reading real audio metadata with mutagen
 │   ├── db.py        MongoDB connection and the health check

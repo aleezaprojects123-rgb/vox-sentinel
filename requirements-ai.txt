@@ -1,14 +1,22 @@
 # Vox Sentinel - packages for the AI steps of Phase 7 (kept apart from requirements.txt on purpose).
-# Python 3.12 (.venv). About 82 MB to download, 17 packages.
+# Python 3.12 (.venv). Package downloads: faster-whisper and its dependencies about 82 MB (17 packages),
+# torch + transformers about 144 MB (15 packages).
 #
 # Install:  .venv\Scripts\python.exe -m pip install -r requirements-ai.txt
 #
 # Whisper models are NOT part of this install. They are downloaded on first use into the normal
 # Hugging Face cache (C:\Users\<you>\.cache\huggingface\hub), never into the repository.
 #
-# Not listed yet (decided later): torch, torchaudio, transformers (voice detector), librosa.
+# Voice detector (step 7.3): torch + transformers + numpy. NOT used, on purpose: torchaudio, librosa, soundfile
+# (the converted audio is a plain 16-bit WAV, read with Python's built-in wave module and numpy).
+# Download: about 144 MB of packages here, plus the 1.2 GB model weights on first use (Hugging Face cache, never the repo).
+# Voice detector model: garystafford/wav2vec2-deepfake-voice-detector (Apache-2.0).
 
 faster-whisper==1.2.1   # speech-to-text (CTranslate2)
+
+torch==2.15.0           # CPU build (the Windows wheel on PyPI is CPU-only), runs the voice detector
+transformers==5.22.2    # loads the wav2vec2 voice detector
+numpy==2.5.4            # audio arrays (also installed by faster-whisper)
 
 # PyAV decodes the audio for faster-whisper. faster-whisper 1.2.1 opens files with av.open(..., metadata_errors="ignore"),
 # an option that PyAV 19.x removed (it fails with "TypeError: open() got an unexpected keyword argument 'metadata_errors'").

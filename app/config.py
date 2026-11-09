@@ -35,6 +35,12 @@ class Settings:
     ffmpeg_path: str | None = None
     ffprobe_path: str | None = None
     media_timeout_s: int = 60  # how long one ffmpeg / ffprobe call may run
+    # Voice detector (step 7.3). The thresholds are PROVISIONAL (see app/README.md).
+    voice_model: str = "garystafford/wav2vec2-deepfake-voice-detector"
+    voice_max_seconds: float = 15.0        # only the first N seconds of a recording are analysed
+    voice_window_seconds: float = 10.0     # windows are at most this long (equal-sized pieces of the analysed part)
+    voice_synthetic_threshold: float = 0.85  # fake probability >= this: likely_synthetic
+    voice_genuine_threshold: float = 0.15    # fake probability <= this: likely_genuine (in between: uncertain)
 
     @property
     def max_upload_bytes(self) -> int:
@@ -60,6 +66,14 @@ def get_settings() -> Settings:
     media_timeout = int(os.getenv("MEDIA_TIMEOUT_SECONDS", "60"))
     if media_timeout < 1:
         raise ValueError("MEDIA_TIMEOUT_SECONDS must be at least 1")
+    voice_max = float(os.getenv("VOICE_MAX_SECONDS", "15"))
+    voice_window = float(os.getenv("VOICE_WINDOW_SECONDS", "10"))
+    synthetic_at = float(os.getenv("VOICE_SYNTHETIC_THRESHOLD", "0.85"))
+    genuine_at = float(os.getenv("VOICE_GENUINE_THRESHOLD", "0.15"))
+    if voice_max <= 0 or voice_window <= 0:
+        raise ValueError("VOICE_MAX_SECONDS and VOICE_WINDOW_SECONDS must be greater than 0")
+    if not (0.0 < genuine_at < synthetic_at < 1.0):
+        raise ValueError("VOICE thresholds must satisfy 0 < VOICE_GENUINE_THRESHOLD < VOICE_SYNTHETIC_THRESHOLD < 1")
     return Settings(
         mongodb_uri=os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
         mongodb_db_name=os.getenv("MONGODB_DB_NAME", "VoxSentinel"),
@@ -69,4 +83,9 @@ def get_settings() -> Settings:
         ffmpeg_path=(os.getenv("FFMPEG_PATH") or "").strip() or None,
         ffprobe_path=(os.getenv("FFPROBE_PATH") or "").strip() or None,
         media_timeout_s=media_timeout,
+        voice_model=(os.getenv("VOICE_DETECTOR_MODEL") or "").strip() or "garystafford/wav2vec2-deepfake-voice-detector",
+        voice_max_seconds=voice_max,
+        voice_window_seconds=voice_window,
+        voice_synthetic_threshold=synthetic_at,
+        voice_genuine_threshold=genuine_at,
     )
