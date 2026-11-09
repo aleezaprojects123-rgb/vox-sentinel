@@ -9,6 +9,7 @@ Run from the repository root:  .venv\\Scripts\\python.exe -m pytest app/tests
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -26,6 +27,26 @@ from app.main import app  # noqa: E402
 
 # Counts of the unmodified Phase 2 seed data (db/seed/01_seed.js, db/seed/02_verify.js).
 SEED_COUNTS = {"users": 5, "audio_submissions": 10, "analyses": 10, "scam_patterns": 8}
+
+
+def _extra_pattern_count() -> int:
+    """How many pattern documents db/seed/03_extra_patterns.js would add (read from the file; the script is not run)."""
+    source = (REPO_ROOT / "db" / "seed" / "03_extra_patterns.js").read_text(encoding="utf-8")
+    block = source.split("/* BEGIN_PATTERNS */")[1].split("/* END_PATTERNS */")[0]
+    return len(json.loads(block[block.index("["): block.rindex("]") + 1]))
+
+
+EXTRA_PATTERN_COUNT = _extra_pattern_count()
+# The catalogue holds the 8 seed patterns, or the 8 plus the extras once db/seed/03_extra_patterns.js has been run.
+ALLOWED_PATTERN_COUNTS = (SEED_COUNTS["scam_patterns"], SEED_COUNTS["scam_patterns"] + EXTRA_PATTERN_COUNT)
+SEED_PATTERN_ID_PREFIX = "a4"  # the seed patterns have the ids a40000000000000000000001 to ...08; the extras use the prefix a5
+
+
+def counts_match_seed(counts: dict) -> bool:
+    """True if the collection counts are those of the unmodified seed data (5 / 10 / 10 and 8 patterns, or 8 plus the extras)."""
+    return (set(counts) == set(SEED_COUNTS)
+            and all(counts[name] == value for name, value in SEED_COUNTS.items() if name != "scam_patterns")
+            and counts["scam_patterns"] in ALLOWED_PATTERN_COUNTS)
 
 OBJECT_ID = re.compile(r"^[0-9a-f]{24}$")
 ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
@@ -61,12 +82,13 @@ def client():
         if health.status_code != 200:
             pytest.skip(f"MongoDB / VoxSentinel not ready: {health.json()}", allow_module_level=False)
         counts = health.json()["collections"]
-        if counts != SEED_COUNTS:
+        if not counts_match_seed(counts):
             pytest.skip(f"Database is not the unmodified Phase 2 seed data: {counts}")
         yield test_client
         # The upload tests write; they must remove everything they create.
         final = test_client.get("/health").json()["collections"]
-        assert final == SEED_COUNTS, f"the tests left documents behind in VoxSentinel: {final}"
+        assert counts_match_seed(final) and final["scam_patterns"] == counts["scam_patterns"], \
+            f"the tests left documents behind in VoxSentinel: {final}"
 
 
 @pytest.fixture(scope="session")

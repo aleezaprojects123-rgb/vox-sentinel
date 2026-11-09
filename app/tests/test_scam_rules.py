@@ -13,8 +13,9 @@ import pytest
 from bson import ObjectId
 
 from app.services.scam_pattern_loader import load_scam_patterns
-from app.services.scam_rules import analyze_scam_content, label_for_points, scam_points
+from app.services.scam_rules import analyze_scam_content, find_scam_matches, label_for_points, scam_points
 from app.utils.db import get_database
+from conftest import ALLOWED_PATTERN_COUNTS
 from test_analysis_simulation import count_valid
 
 # The seed catalogue (db/seed/01_seed.js), without ids.
@@ -51,7 +52,7 @@ def texts(result):
 @pytest.mark.parametrize(("text", "expected"), [
     ("Congratulations, you will get a prize today", True),
     ("I was surprised by the result", False),          # "prize" must not match inside "surprised"
-    ("The prizes are big", False),                      # no stemming
+    ("The prizes are big", True),                       # singular and plural are the same word (tuning step)
     ("PRIZE", True), ("Prize!", True), ("(prize)", True), ("a prize-winning idea", True),
     ("noprize", False), ("prizeless", False),
 ])
@@ -67,11 +68,14 @@ def test_pin_does_not_match_inside_other_words():
     assert len(analyze_scam_content("tell me your PIN now", patterns)["matched_patterns"]) == 1
 
 
-def test_multi_word_phrases_need_all_words_next_to_each_other():
+def test_multi_word_phrases_need_all_words_in_order_with_at_most_two_filler_words():
+    # Since the tuning step up to two filler words may sit between neighbouring words of a keyword (see test_scam_rules_tolerant.py).
     patterns = one(["claim your prize"])
     assert analyze_scam_content("You can CLAIM   your    Prize today", patterns)["matched_patterns"]
-    assert not analyze_scam_content("claim now your prize", patterns)["matched_patterns"]
-    assert not analyze_scam_content("claim your big prize", patterns)["matched_patterns"]
+    assert analyze_scam_content("claim now your prize", patterns)["matched_patterns"]               # one filler word
+    assert analyze_scam_content("claim your big prize", patterns)["matched_patterns"]               # one filler word
+    assert not analyze_scam_content("claim one more of your prize", patterns)["matched_patterns"]   # three filler words: too many
+    assert not analyze_scam_content("prize your claim", patterns)["matched_patterns"]               # the order matters
 
 
 @pytest.mark.parametrize("text", [
@@ -83,7 +87,8 @@ def test_extra_punctuation_and_spacing_are_ignored(text):
 
 
 def test_matched_text_is_the_original_text_with_its_capitalisation_and_punctuation():
-    result = analyze_scam_content("Hi grandma, It’s me, I’m in trouble. Please help.", SEED_PATTERNS)
+    # find_scam_matches shows every phrase found; this one is "medium" and alone would not flag the message (the weak-phrase rule)
+    result = {"matched_patterns": find_scam_matches("Hi grandma, It’s me, I’m in trouble. Please help.", SEED_PATTERNS)}
     assert texts(result) == ["It’s me, I’m in trouble"]
     result = analyze_scam_content("then CLAIM   YOUR\n PRIZE!", one(["claim your prize"]))
     assert texts(result) == ["CLAIM   YOUR\n PRIZE"]
@@ -146,8 +151,7 @@ def test_label_thresholds(points, label):
     ([("alpha", "medium"), ("beta", "medium"), ("gamma", "medium")], "likely_scam", 6),
     ([("alpha", "medium"), ("beta", "medium")], "possible_scam", 4),
     ([("alpha", "high"), ("beta", "medium")], "possible_scam", 5),
-    ([("alpha", "low")], "possible_scam", 1),
-    ([("a1", "low"), ("b1", "low"), ("c1", "low"), ("d1", "low"), ("e1", "low")], "possible_scam", 5),
+    ([("a1", "low"), ("b1", "low"), ("c1", "low"), ("d1", "low"), ("e1", "low")], "possible_scam", 5),   # five categories: flagged
     ([("a1", "low"), ("b1", "low"), ("c1", "low"), ("d1", "low"), ("e1", "low"), ("f1", "low")], "likely_scam", 6),
     ([("alpha", "high"), ("beta", "medium"), ("gamma", "low")], "likely_scam", 6),
 ])
@@ -345,7 +349,9 @@ def test_loader_reads_the_real_catalogue_without_changing_it(client):
     db = get_database()
     before = db.scam_patterns.count_documents({})
     patterns = load_scam_patterns(db)
-    assert len(patterns) == before == 8
+    assert len(patterns) == before and before in ALLOWED_PATTERN_COUNTS            # the 8 seed patterns, or 8 plus the extras
+    seed_ids = {ObjectId("a4" + format(n, "x").rjust(22, "0")) for n in range(1, 9)}
+    assert seed_ids <= {p["_id"] for p in patterns}                                  # Aleeza's 8 are always there
     assert all(isinstance(p["_id"], ObjectId) for p in patterns)
     assert {"name", "category", "keywords", "severity", "language"} <= set(patterns[0])
     assert db.scam_patterns.count_documents({}) == before
