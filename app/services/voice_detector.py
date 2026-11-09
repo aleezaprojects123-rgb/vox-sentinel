@@ -126,8 +126,8 @@ def get_detector(settings: Settings | None = None) -> Detector:
                     _detector = _TransformersDetector(settings.voice_model)
                 except VoiceDetectorError:
                     raise
-                except Exception as exc:  # download failure, missing files, out of memory, broken install ...
-                    raise VoiceDetectorError(f"the model could not be loaded: {type(exc).__name__}: {exc}") from exc
+                except Exception as exc:  # download failure, missing files, out of memory, broken install ... (type only: messages can hold paths)
+                    raise VoiceDetectorError(f"the model could not be loaded ({type(exc).__name__})") from exc
     return _detector
 
 
@@ -149,8 +149,8 @@ def read_wav16k(path: Path | str, max_seconds: float) -> tuple[np.ndarray, float
                     f"{handle.getsampwidth() * 8}-bit")
             total = handle.getnframes()
             raw = handle.readframes(min(total, int(max_seconds * SAMPLE_RATE)))
-    except (wave.Error, EOFError, OSError) as exc:
-        raise VoiceDetectorError(f"the file could not be read as a WAV: {exc}") from exc
+    except (wave.Error, EOFError, OSError) as exc:  # the type only: an OSError message contains the file path
+        raise VoiceDetectorError(f"the file could not be read as a WAV ({type(exc).__name__})") from exc
     samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     return samples, total / SAMPLE_RATE
 
@@ -191,8 +191,8 @@ def score_audio(wav16k_path: Path | str, settings: Settings | None = None) -> Sc
             p = float(detector.fake_probability(window))
         except VoiceDetectorError:
             raise
-        except Exception as exc:
-            raise VoiceDetectorError(f"the model failed on a window: {type(exc).__name__}: {exc}") from exc
+        except Exception as exc:  # type only: the message could hold a path or text
+            raise VoiceDetectorError(f"the model failed on a window ({type(exc).__name__})") from exc
         if not math.isfinite(p) or not 0.0 <= p <= 1.0:
             raise VoiceDetectorError(f"the model returned an invalid probability: {p!r}")
         probabilities.append(p)

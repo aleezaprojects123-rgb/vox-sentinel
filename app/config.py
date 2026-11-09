@@ -35,6 +35,13 @@ class Settings:
     ffmpeg_path: str | None = None
     ffprobe_path: str | None = None
     media_timeout_s: int = 60  # how long one ffmpeg / ffprobe call may run
+    # Analysis mode (step 7.6): "simulated" (the default, placeholder results) or "real" (Whisper + voice detector + rules).
+    analysis_mode: str = "simulated"
+    # Whisper (step 7.6): speech-to-text for the real mode.
+    whisper_model: str = "small"
+    whisper_compute_type: str = "int8"
+    whisper_beam_size: int = 5
+    whisper_language: str | None = None   # None: let Whisper detect the language
     # Voice detector (step 7.3). The thresholds are PROVISIONAL (see app/README.md).
     voice_model: str = "garystafford/wav2vec2-deepfake-voice-detector"
     voice_max_seconds: float = 15.0        # only the first N seconds of a recording are analysed
@@ -74,6 +81,12 @@ def get_settings() -> Settings:
         raise ValueError("VOICE_MAX_SECONDS and VOICE_WINDOW_SECONDS must be greater than 0")
     if not (0.0 < genuine_at < synthetic_at < 1.0):
         raise ValueError("VOICE thresholds must satisfy 0 < VOICE_GENUINE_THRESHOLD < VOICE_SYNTHETIC_THRESHOLD < 1")
+    mode = (os.getenv("ANALYSIS_MODE") or "simulated").strip().lower()
+    if mode not in ("simulated", "real"):
+        raise ValueError('ANALYSIS_MODE must be "simulated" or "real"')
+    beam = int(os.getenv("WHISPER_BEAM_SIZE", "5"))
+    if beam < 1:
+        raise ValueError("WHISPER_BEAM_SIZE must be at least 1")
     return Settings(
         mongodb_uri=os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
         mongodb_db_name=os.getenv("MONGODB_DB_NAME", "VoxSentinel"),
@@ -83,6 +96,11 @@ def get_settings() -> Settings:
         ffmpeg_path=(os.getenv("FFMPEG_PATH") or "").strip() or None,
         ffprobe_path=(os.getenv("FFPROBE_PATH") or "").strip() or None,
         media_timeout_s=media_timeout,
+        analysis_mode=mode,
+        whisper_model=(os.getenv("WHISPER_MODEL") or "").strip() or "small",
+        whisper_compute_type=(os.getenv("WHISPER_COMPUTE_TYPE") or "").strip() or "int8",
+        whisper_beam_size=beam,
+        whisper_language=(os.getenv("WHISPER_LANGUAGE") or "").strip().lower() or None,
         voice_model=(os.getenv("VOICE_DETECTOR_MODEL") or "").strip() or "garystafford/wav2vec2-deepfake-voice-detector",
         voice_max_seconds=voice_max,
         voice_window_seconds=voice_window,

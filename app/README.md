@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.6, and Phase 7 steps 7.1 and 7.2.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Step 7.1 adds FFmpeg/ffprobe helpers (the upload now reads real audio details with ffprobe when it is installed) and step 7.2 adds a Whisper benchmark tool. Step 7.3 adds the voice detector (`app/services/voice_detector.py`). **Whisper and the voice detector are not connected to the analysis endpoint yet**, so no real transcription or voice detection happens; results are still simulated. Reports are not built yet.
+**Status: steps 6.1 to 6.6, and Phase 7 steps 7.1 and 7.2.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Step 7.1 adds FFmpeg/ffprobe helpers (the upload now reads real audio details with ffprobe when it is installed) and step 7.2 adds a Whisper benchmark tool. Step 7.3 adds the voice detector (`app/services/voice_detector.py`), and **step 7.6 connects the real pipeline to the analysis endpoint behind a switch: `ANALYSIS_MODE=simulated` (the default, nothing changes) or `ANALYSIS_MODE=real`** (see "Real analysis" below). Reports are not built yet.
 
 ## What you need first
 
@@ -41,6 +41,11 @@ copy .env.example .env
 | `FFMPEG_PATH` | empty (use PATH) | Full path to `ffmpeg.exe`, only if you want a specific copy |
 | `FFPROBE_PATH` | empty (use PATH) | Full path to `ffprobe.exe`, only if you want a specific copy |
 | `MEDIA_TIMEOUT_SECONDS` | `60` | How long one ffmpeg / ffprobe call may run before it is stopped |
+| `ANALYSIS_MODE` | `simulated` | `simulated` (placeholder results) or `real` (Whisper + voice detector + rules) |
+| `WHISPER_MODEL` | `small` | Whisper size for real mode (`base` is faster and less accurate) |
+| `WHISPER_COMPUTE_TYPE` | `int8` | CTranslate2 compute type |
+| `WHISPER_BEAM_SIZE` | `5` | Whisper beam size |
+| `WHISPER_LANGUAGE` | empty (detect) | Force a language code such as `en` |
 | `VOICE_DETECTOR_MODEL` | `garystafford/wav2vec2-deepfake-voice-detector` | Hugging Face model used by the voice detector |
 | `VOICE_MAX_SECONDS` | `15` | Only the first N seconds of a recording are analysed |
 | `VOICE_WINDOW_SECONDS` | `10` | Windows are at most this long |
@@ -238,7 +243,7 @@ What the code does with it (`app/utils/media.py`):
 
 ## Scam rule engine and risk engine (steps 7.4 and 7.5)
 
-Two pure-Python building blocks for the real analysis. They use **no AI model, no database and no network**, are **not wired into the analysis endpoint yet**, and write nothing to MongoDB. All labels, severities and field names are those of `docs/database-design.md`, the analyses validator and the seed data. **Every threshold, score and band below is provisional**, like the labels in the design document.
+Two pure-Python building blocks for the real analysis. They use **no AI model and no network**, the engines themselves write nothing to MongoDB, and they are used by the real analysis mode (step 7.6). All labels, severities and field names are those of `docs/database-design.md`, the analyses validator and the seed data. **Every threshold, score and band below is provisional**, like the labels in the design document.
 
 ### Scam rule engine: `app/services/scam_rules.py`
 `analyze_scam_content(text, patterns, segments=None, language=None)` returns a `scam_analysis` (`label`, `matched_patterns`, `status`). `app/services/scam_pattern_loader.py` is a separate, read-only loader (`load_scam_patterns(db)`) that reads the catalogue from the `scam_patterns` collection, so unit tests never need the database.
@@ -278,7 +283,7 @@ Two pure-Python building blocks for the real analysis. They use **no AI model, n
 
 ## Voice detector (step 7.3)
 
-`app/services/voice_detector.py` has `detect_voice(wav16k_path)`, which returns a `voice_analysis` (`label`, `confidence`, `model_name`, `status`, and nothing else, because the validator allows nothing else). It is **not wired into the analysis endpoint yet** and never touches MongoDB.
+`app/services/voice_detector.py` has `detect_voice(wav16k_path)`, which returns a `voice_analysis` (`label`, `confidence`, `model_name`, `status`, and nothing else, because the validator allows nothing else). It is used by the real analysis mode (step 7.6) and never touches MongoDB.
 
 - **Model:** `garystafford/wav2vec2-deepfake-voice-detector` (Apache-2.0), a wav2vec2 classifier with about 0.3 billion parameters (label 0 = real, 1 = fake), 16 kHz mono input, best on clips of about 2.5 to 13 s. Its training data is small (1,866 clips from 14 source videos and 6 text-to-speech services), so **how well it works on other voices, phone audio or newer voice cloning is unknown**, and a model score is a likelihood, not a certainty.
 - **Packages:** `torch` (CPU build), `transformers` and `numpy` in `requirements-ai.txt` (about 144 MB). `torchaudio`, `librosa` and `soundfile` are not used: the converted audio is a plain 16-bit WAV, read with Python's `wave` module. The **model weights (1,204 MB) download on first use** into the normal Hugging Face cache (`C:\Users\<you>\.cache\huggingface\hub`), never into the repository; the code refuses to load if that cache is configured inside the repository.
@@ -293,6 +298,48 @@ Two pure-Python building blocks for the real analysis. They use **no AI model, n
 ```bash
 .venv\Scripts\python.exe -m app.tools.detector_benchmark
 ```
+
+## Real analysis (step 7.6): `ANALYSIS_MODE=real`
+
+`POST /submissions/{audio_id}/analyses` works in two modes, chosen by `ANALYSIS_MODE` (in `.env`, copied from `.env.example`, or in the environment). **The default is `simulated`, so nothing changes unless you switch**: the simulation, its `[SIMULATED]` prefix and the `?scenario=` demo option behave exactly as before, and no AI package is needed.
+
+**Switching:**
+
+1. One-off setup: `.venv\Scripts\python.exe -m pip install -r requirements-ai.txt`, and FFmpeg installed (see "FFmpeg and ffprobe"; open a new terminal so `PATH` has it). The first real analysis downloads the models into the Hugging Face cache (Whisper small 461 MB, voice detector 1,204 MB), outside the repository.
+2. Set `ANALYSIS_MODE=real` in `.env`, or for one run only: `$env:ANALYSIS_MODE = "real"` in PowerShell before starting the server.
+3. Restart the server. Back to the placeholder results: set it to `simulated` (or remove the line) and restart.
+
+**What a real analysis does**, in order: finds the stored audio file; converts it to a 16 kHz mono WAV in a temporary folder that is always deleted afterwards; transcribes it with faster-whisper; runs the voice detector on the same WAV; runs the scam rules on the transcript with the patterns read (read-only) from `scam_patterns` and the Whisper segment start times; combines voice and scam with the risk engine; and the endpoint saves **one** `analyses` document through the same path as the simulation, so the validator still checks it. Real results never start with `[SIMULATED]` and the web page shows no "simulated" banner for them. `?scenario=` is **refused with HTTP 400** in real mode.
+
+**Speed on this laptop (measured on battery, a 13 s recording).** The **first real analysis after the server starts took about 62 s**: it loads Whisper (about 1.5 s) and the voice detector (about 13 to 15 s, more when the model file is not in the operating system's cache). After that, **an analysis took about 19 s** (conversion, Whisper and detection, one after the other). The web page shows "Running the analysis…" until it finishes. Plugged in, expect it to be faster. Only one analysis runs at a time (a lock), so two simultaneous uploads wait for each other instead of loading the models twice or running out of memory.
+
+**Run one real analysis by hand** (server in real mode, from the repository root):
+
+```bash
+.venv\Scripts\python.exe -m uvicorn app.main:app
+```
+
+Upload a recording (any supported type) and analyse it; the `id` is `_id` in the upload's answer:
+
+```bash
+curl -X POST http://127.0.0.1:8000/submissions -F "user_id=<24-character user id>" -F "file=@recording.wav"
+```
+
+```bash
+curl -X POST http://127.0.0.1:8000/submissions/<submission id>/analyses
+```
+
+Then open <http://127.0.0.1:8000/> and choose History, or `GET /submissions/<id>/analyses`.
+
+**The two paths stay independent, and failures are never guessed.**
+
+- If the **voice check** fails, the scam check still runs and is stored (and the other way round: if transcription fails, the voice check still runs). A failed part is stored with `status: "failed"`; the risk engine then uses the other part alone, says in the explanation which part was **NOT checked**, and never rates it Safe (the partial-failure rule below is a **proposal that Aleeza must review**).
+- If **both** fail, **nothing is saved** and the endpoint answers `500` with a generic message. This includes a **missing audio file** (the seed submissions have none) and a failed FFmpeg conversion. Messages never contain file paths or transcript text, and failures are logged by exception type only.
+- **Decisions taken in step 7.6 (please review):**
+  1. **An empty transcript** (silence, music, no speech). The validator allows `transcript.text` to be empty and requires a status, and Whisper did run, so it is recorded as `{"text": "", "status": "completed"}` (no language: it cannot be detected from nothing), and the scam check as `completed` / `none_detected`. But "nothing said" is not "nothing suspicious", so such a recording is **never rated Safe**: a Safe result becomes Suspicious (score 30) and the explanation says that no speech was found.
+  2. **A language with no patterns.** The seed patterns are English. If Whisper detects another language, or the catalogue is empty or cannot be read, the scam check is recorded as **failed**, never as "clean".
+  3. **What is recorded.** The validator allows no extra fields, so only the voice model name (with its revision) is stored in `voice_analysis.model_name`. The Whisper model and the settings used are not stored. The transcript has no `confidence` or `words` (Whisper's language probability is not a transcription confidence, and word timings are not requested).
+  4. **No transcript timing beyond segments.** `start_sec` of a match is the start of the Whisper segment that contains it, not the exact word.
 
 ## Run the tests
 
@@ -315,11 +362,13 @@ app/
 ├── api/           routers: users, submissions, analyses, scam_patterns
 ├── services/
 │   ├── analysis_service.py     analyze_audio(): the simulated analysis (Phase 7 replaces its inside)
-│   ├── risk_engine.py          assess_risk(): voice + scam -> risk_assessment (pure Python, not wired in yet)
+│   ├── real_analysis.py        analyze_real(): the real pipeline (FFmpeg, Whisper, detector, rules, risk) for ANALYSIS_MODE=real
+│   ├── risk_engine.py          assess_risk(): voice + scam -> risk_assessment (pure Python)
 │   ├── scam_pattern_loader.py  read-only loader of the scam_patterns catalogue
-│   ├── scam_rules.py           analyze_scam_content(): the scam rule engine (pure Python, not wired in yet)
+│   ├── scam_rules.py           analyze_scam_content(): the scam rule engine (pure Python)
 │   ├── submission_service.py   saving an upload and creating its submission
-│   └── voice_detector.py       detect_voice(): the wav2vec2 voice detector (not wired in yet)
+│   ├── transcriber.py          faster-whisper, loaded once lazily
+│   └── voice_detector.py       detect_voice(): the wav2vec2 voice detector, loaded once lazily
 ├── utils/
 │   ├── audio.py     reading real audio metadata with mutagen
 │   ├── db.py        MongoDB connection and the health check

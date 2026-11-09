@@ -6,10 +6,12 @@ import logging
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 
+from app.config import Settings, get_settings
+from app.services import real_analysis
 from app.services.analysis_service import AnalysisFailed, analyze_audio
 from app.utils.db import get_database
 from app.utils.ids import parse_object_id
@@ -63,17 +65,23 @@ def create_simulated_analysis(
     audio_id: str,
     scenario: Scenario | None = Query(
         None,
-        description="DEMO ONLY: force one of the five simulated outcomes. Without it, the outcome is chosen from the file hash.",
+        description="DEMO ONLY (simulated mode): force one of the five simulated outcomes. Without it, the outcome is chosen from "
+                    "the file hash. Rejected with 400 when ANALYSIS_MODE=real.",
     ),
+    settings: Settings = Depends(get_settings),
 ) -> JSONResponse:
-    """Run the SIMULATED analysis on a submission and store the result as a new `analyses` document.
+    """Analyse a submission and store the result as a new `analyses` document. What "analyse" means depends on ANALYSIS_MODE.
 
-    No audio is read and no real transcription or voice detection happens: the result is a labelled placeholder
-    (the risk explanation starts with "[SIMULATED]"). The same file always gives the same result. Calling it again
-    adds another analysis (re-analysis); earlier analyses are never overwritten.
+    simulated (the default): no audio is read; the result is a labelled placeholder (the risk explanation starts with
+    "[SIMULATED]"), the same file always gives the same result, and ?scenario= is available for demos.
+    real: the audio is converted with FFmpeg, transcribed with Whisper, judged by the voice detector, checked with the scam
+    rules and combined by the risk engine. It takes roughly 15 to 20 seconds on a laptop, and ?scenario= is refused (400).
 
-    201 stored (body is the stored document); 404 unknown submission; 422 malformed id or unknown scenario;
-    500 if the simulation or the insert fails, in which case nothing is saved.
+    Calling it again adds another analysis (re-analysis); earlier analyses are never overwritten.
+
+    201 stored (body is the stored document); 400 ?scenario= in real mode; 404 unknown submission; 422 malformed id or unknown
+    scenario; 500 if the analysis or the insert fails (in real mode also when neither the voice check nor the scam check could be
+    completed), in which case nothing is saved.
     """
     # New in step 6.5: a write endpoint, so no db/queries script mirrors it. The submission lookup is the same
     # findOne on audio_submissions as db/queries/01_crud.js R1; the stored document follows docs/database-design.md
@@ -82,12 +90,20 @@ def create_simulated_analysis(
     # the earlier result"), as in the seed data where one submission has two analyses.
     db = get_database()
     oid = parse_object_id(audio_id, "audio_id")
+    real = settings.analysis_mode == "real"
+    if real and scenario is not None:
+        return JSONResponse(status_code=400, content={"detail": {
+            "error": "scenario_not_allowed",
+            "message": "The scenario option only exists in simulated mode. The server is running real analyses, so it cannot be used. Nothing was saved."}})
     submission = db.audio_submissions.find_one({"_id": oid})
     if submission is None:
         raise HTTPException(status_code=404, detail="Submission not found")
 
     try:
-        document = analyze_audio(submission, scenario=scenario)
+        if real:  # step 7.6: Whisper + voice detector + scam rules + risk engine (see app/services/real_analysis.py)
+            document = real_analysis.analyze_real(submission, db, settings)
+        else:     # unchanged: the simulation
+            document = analyze_audio(submission, scenario=scenario)
     except AnalysisFailed as exc:
         return JSONResponse(status_code=500, content={"detail": {"error": "analysis_failed", "message": f"{exc} Nothing was saved."}})
     except Exception:  # any unexpected failure: nothing is saved
