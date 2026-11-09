@@ -37,9 +37,16 @@ def test_list_all_patterns_sorted_by_name(client):
     ],
 )
 def test_filters(client, params, expected_seed):
-    items = client.get("/scam-patterns", params=params).json()["items"]
+    body = client.get("/scam-patterns", params=params).json()
+    items = body["items"]
+    assert body["count"] == len(items)
     assert len(seed_only(items)) == expected_seed                      # the seed patterns, whatever else is in the catalogue
-    assert all(all(p[k] == v for k, v in params.items()) for p in items)   # and every pattern returned really matches the filter
+    if params == {"language": "en"}:
+        assert len(items) in ALLOWED_PATTERN_COUNTS                    # every pattern is English: 8 seed patterns, or 37 with the extras
+    if params == {"language": "ur"}:
+        assert items == []
+    # every pattern returned really matches the filter (the list view does not show language, so that key cannot be compared)
+    assert all(all(p[k] == v for k, v in params.items() if k in p) for p in items)
 
 
 def test_invalid_severity_is_422(client):
