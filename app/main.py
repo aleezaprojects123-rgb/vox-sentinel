@@ -4,16 +4,19 @@ Run from the repository root:
     .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload
 
 Endpoints so far: /health, the read-only GET endpoints for users, submissions,
-analyses and scam patterns, and the audio upload (POST /submissions).
-Analysis creation and reports come in later steps.
+analyses and scam patterns, the audio upload (POST /submissions), the simulated
+analysis (POST /submissions/{audio_id}/analyses), and the web pages at "/".
+Reports come in a later step.
 """
 
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import analyses, scam_patterns, submissions, users
 from app.config import get_settings
@@ -54,6 +57,27 @@ app.include_router(users.router)
 app.include_router(submissions.router)
 app.include_router(analyses.router)
 app.include_router(scam_patterns.router)
+
+
+# Step 6.6: the web pages (plain HTML, CSS and JavaScript in app/static/, no external resources).
+# "/" serves the page; "/static" serves its files. Nothing is mounted as a catch-all at "/", so unknown paths
+# still get the same JSON "Not Found" answer as before.
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+PAGE_HEADERS = {
+    # The page may only load scripts, styles and data from this same server (it must work offline).
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html", headers=PAGE_HEADERS)
 
 
 @app.get("/health", tags=["system"])

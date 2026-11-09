@@ -1,0 +1,145 @@
+/* Vox Sentinel - plain CSS, no external fonts, images or imports (it must work offline). */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --text: #1b2430;
+  --muted: #55606f;
+  --line: #d3d9e2;
+  --brand: #1d4f91;
+  --brand-dark: #153a6c;
+  --focus: #0b57d0;
+
+  /* Risk colours. The level is ALWAYS also written as text; colour is only a second cue. */
+  --safe-bg: #e5f4ea;   --safe-fg: #0a5128;   --safe-line: #1e8e3e;
+  --warn-bg: #fff2cf;   --warn-fg: #664000;   --warn-line: #b26a00;
+  --high-bg: #fde7e7;   --high-fg: #861010;   --high-line: #c62828;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+
+a { color: var(--brand); }
+a:hover { color: var(--brand-dark); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -999px; top: 0; background: #fff; padding: 0.5rem 1rem; z-index: 10; }
+.skip-link:focus { left: 0; }
+
+/* ---------------------------------------------------------------- header ---- */
+.site-header { background: var(--brand-dark); color: #fff; }
+.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.brand { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.brand-sub { font-weight: 400; opacity: 0.85; font-size: 1rem; }
+.site-header nav { display: flex; gap: 0.25rem; }
+.site-header nav a { color: #fff; text-decoration: none; padding: 0.4rem 0.9rem; border-radius: 0.4rem; border: 1px solid transparent; }
+.site-header nav a:hover { background: rgba(255, 255, 255, 0.15); }
+.site-header nav a[aria-current="page"] { background: #fff; color: var(--brand-dark); font-weight: 600; }
+
+main { padding-top: 1.5rem; padding-bottom: 2rem; min-height: 60vh; }
+main:focus { outline: none; }
+
+h1 { font-size: 1.7rem; margin: 0 0 0.5rem; line-height: 1.25; }
+h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+.lead { margin: 0 0 1.25rem; color: var(--muted); max-width: 42rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+
+/* ------------------------------------------------------------------ cards ---- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem 1.25rem; margin: 0 0 1rem; }
+.card > :last-child { margin-bottom: 0; }
+
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ forms ---- */
+form .field { margin: 0 0 1rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+select, input[type="file"] {
+  width: 100%; max-width: 32rem; font: inherit; color: inherit;
+  padding: 0.5rem 0.6rem; border: 1px solid #8b95a5; border-radius: 0.4rem; background: #fff;
+}
+.hint { color: var(--muted); font-size: 0.9rem; margin: 0.25rem 0 0; }
+
+button {
+  font: inherit; cursor: pointer; padding: 0.55rem 1.2rem; border-radius: 0.4rem;
+  border: 1px solid var(--brand); background: #fff; color: var(--brand); font-weight: 600;
+}
+button:hover { background: #eef3fa; }
+button.primary { background: var(--brand); color: #fff; }
+button.primary:hover { background: var(--brand-dark); }
+button[disabled] { opacity: 0.6; cursor: not-allowed; }
+.button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+
+/* The demo-only box is deliberately loud: it is not part of the real product. */
+fieldset.demo-box { border: 2px dashed #7a5c00; background: #fffbea; border-radius: 0.5rem; margin: 1rem 0 0.5rem; padding: 0.75rem 1rem 1rem; }
+fieldset.demo-box legend { font-weight: 700; color: #664000; padding: 0 0.4rem; }
+fieldset.demo-box p { margin: 0 0 0.6rem; }
+
+/* --------------------------------------------------------------- messages ---- */
+.notice, .message { border-left: 5px solid var(--brand); background: #eaf1fb; padding: 0.7rem 1rem; border-radius: 0.3rem; margin: 0 0 1rem; }
+.message.error { border-left-color: var(--high-line); background: var(--high-bg); color: var(--high-fg); }
+.message.success { border-left-color: var(--safe-line); background: var(--safe-bg); color: var(--safe-fg); }
+.message.warning { border-left-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); }
+.message p { margin: 0.25rem 0 0; }
+.message .title { font-weight: 700; margin: 0; }
+
+/* The simulated-result banner: impossible to miss. */
+.sim-banner {
+  background: #1b2430; color: #fff; font-weight: 800; font-size: 1.1rem; letter-spacing: 0.02em;
+  text-transform: uppercase; text-align: center; padding: 0.9rem 1rem; border-radius: 0.5rem; margin: 0 0 1rem;
+  border: 3px solid #f2c200;
+}
+
+/* ------------------------------------------------------------ risk display ---- */
+.badge {
+  display: inline-block; font-weight: 800; font-size: 1.15rem; padding: 0.3rem 0.9rem;
+  border-radius: 0.4rem; border: 2px solid; line-height: 1.3;
+}
+.risk-safe       { background: var(--safe-bg); color: var(--safe-fg); border-color: var(--safe-line); }
+.risk-suspicious { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+.risk-high       { background: var(--high-bg); color: var(--high-fg); border-color: var(--high-line); }
+.risk-unknown    { background: #eef0f3; color: var(--text); border-color: #8b95a5; }
+.badge.small-badge { font-size: 0.95rem; padding: 0.15rem 0.6rem; }
+
+.score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0; }
+progress { width: 12rem; height: 0.9rem; }
+
+.big { font-size: 1.1rem; font-weight: 600; }
+blockquote.transcript { margin: 0.5rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--line); background: #f8f9fb; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* ----------------------------------------------------------------- tables ---- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eef1f6; font-size: 0.9rem; }
+.nowrap { white-space: nowrap; }
+.sev { font-weight: 700; }
+.sev-high { color: var(--high-fg); }
+.sev-medium { color: var(--warn-fg); }
+.sev-low { color: var(--safe-fg); }
+
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+ul.plain li:last-child { border-bottom: 0; }
+
+.site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding: 1rem 0; }
+.site-footer p { margin: 0; }
+
+@media (max-width: 36rem) {
+  h1 { font-size: 1.4rem; }
+  dl.facts { grid-template-columns: 1fr; }
+  dl.facts dt { margin-top: 0.4rem; }
+}

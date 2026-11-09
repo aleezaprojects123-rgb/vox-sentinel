@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.5.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), and a **simulated** analysis (`POST /submissions/{audio_id}/analyses`) exist. Reports and the web page are not built yet. No real transcription or voice detection exists yet (Phase 7).
+**Status: steps 6.1 to 6.6.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Reports are not built yet. No real transcription or voice detection exists yet (Phase 7).
 
 ## What you need first
 
@@ -166,9 +166,26 @@ What every simulated document says about itself:
 
 **Phase 7.** All of this lives in one function, `analyze_audio(submission)` in `app/services/analysis_service.py`. It does not touch the database, so Phase 7 can replace its inside (FFmpeg, Whisper, the voice model, the rule engine) without changing the endpoint or any database code.
 
+## Web pages (step 6.6)
+
+Start the server (see "Run the API" above) and open **<http://127.0.0.1:8000/>** in a browser. The pages are plain HTML, CSS and JavaScript in `app/static/` and are served by the same FastAPI server: `/` serves the page and `/static/` serves its files. There is no framework, no CDN, no external font or script, so it works offline at the demo (it still needs the local server and MongoDB).
+
+| Screen | Address | What it does |
+|---|---|---|
+| **Upload** | `#/upload` (the start page) | Pick a user (from `GET /users`), choose an audio file, upload. Each refusal has a plain-language message: 415 unsupported type, 413 too large, 422 unreadable or damaged audio, 404 unknown user, 400 empty file, and 409 duplicate, which links to the existing submission. After an upload, a **Run analysis** button appears. The `?scenario=` choice sits in a clearly labelled **Demo only** box. |
+| **Result** | `#/result/<submission id>` (and `/<analysis id>`) | Four separate sections, never merged: voice analysis, transcript, scam analysis (matched patterns in a table) and risk assessment (level, score, why, what to do). A bold banner **SIMULATED RESULT - the AI is not connected yet** appears whenever the explanation starts with `[SIMULATED]`. Pending, failed and uncertain statuses are written out in plain words (a failed scam check says the recording has NOT been checked, it never looks like "clean"). A recording with several analyses shows the latest and lists the others. |
+| **History** | `#/history` (and `/<user id>`) | Pick a user: their recordings, newest first, with file name, date, length and the risk level of the latest analysis, each linking to its result. |
+
+Design rules followed by the pages:
+
+- **Risk colours** are green (Safe), amber (Suspicious) and red (High Risk), but the level is always also written as text, never colour alone.
+- **Server text is never treated as HTML.** File names and transcripts are user-controlled, so everything from the server is put on the page as text only (`textContent` / text nodes), and links are built only from ids that pass a 24-hex check. The test suite scans the static files for HTML-injection calls and external URLs (see below).
+- **Same-origin only.** `/` is sent with a Content-Security-Policy that allows scripts, styles and data only from this server.
+- **No change to the API.** The pages only use the existing endpoints. Unknown paths still get the same JSON "Not Found". To show the length of each recording, the History screen asks `GET /submissions/{id}` once per recording (and `GET /submissions/{id}/analyses` for its latest analysis); that is fine for a few recordings and would need a dedicated endpoint for many.
+
 ## Run the tests
 
-The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
+The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. The web-page tests (`test_static.py`) only read: they check that the page and its files are served with the right headers, that nothing in the API changed, and that no static file contains an HTML-injection call (`innerHTML` and similar) or an external URL. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
 
 ```bash
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -193,6 +210,7 @@ app/
 │   ├── db.py        MongoDB connection and the health check
 │   ├── ids.py       safe conversion of id strings to ObjectId
 │   └── serialize.py ObjectId -> string, datetime -> ISO text
+├── static/        the web pages: index.html, app.css, app.js (plain, no external resources)
 ├── uploads/       raw audio saved by the upload (created when needed, ignored by Git)
 └── tests/         pytest tests for every endpoint
 ```
