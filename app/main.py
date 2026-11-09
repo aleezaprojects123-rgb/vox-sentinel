@@ -20,11 +20,15 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import analyses, scam_patterns, submissions, users
 from app.config import get_settings
+from app.services import model_preload
 from app.utils import db
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Step 7.8: with ANALYSIS_MODE=real and PRELOAD_MODELS=true the models load in a background thread, so the server
+    # is up (and /health answers) immediately. In simulated mode, or without PRELOAD_MODELS, nothing is loaded.
+    model_preload.start_preload(get_settings())
     yield
     db.close_client()
 
@@ -86,6 +90,12 @@ def health() -> JSONResponse:
 
     200 when the server is reachable and all four collections exist;
     503 when the server is unreachable or the database is not fully set up.
+
+    Also reports `analysis_mode` ("simulated" or "real") and `models_ready` (true when no models are needed, or when Whisper and
+    the voice detector are loaded; false while they are loading or not loaded yet). Neither reveals paths or model details.
     """
+    settings = get_settings()
     result = db.check_connection()
+    result["analysis_mode"] = settings.analysis_mode
+    result["models_ready"] = model_preload.models_ready(settings)
     return JSONResponse(content=result, status_code=200 if result["status"] == "ok" else 503)

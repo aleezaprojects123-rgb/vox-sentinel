@@ -42,6 +42,7 @@ copy .env.example .env
 | `FFPROBE_PATH` | empty (use PATH) | Full path to `ffprobe.exe`, only if you want a specific copy |
 | `MEDIA_TIMEOUT_SECONDS` | `60` | How long one ffmpeg / ffprobe call may run before it is stopped |
 | `ANALYSIS_MODE` | `simulated` | `simulated` (placeholder results) or `real` (Whisper + voice detector + rules) |
+| `PRELOAD_MODELS` | `false` | `true`: in real mode, load Whisper and the voice detector in the background at server start |
 | `WHISPER_MODEL` | `small` | Whisper size for real mode (`base` is faster and less accurate) |
 | `WHISPER_COMPUTE_TYPE` | `int8` | CTranslate2 compute type |
 | `WHISPER_BEAM_SIZE` | `5` | Whisper beam size |
@@ -80,9 +81,13 @@ Expected answer when everything is fine (HTTP 200):
   "database": "VoxSentinel",
   "server_version": "9.0.4",
   "collections": { "users": 5, "audio_submissions": 10, "analyses": 10, "scam_patterns": 8 },
-  "missing_collections": []
+  "missing_collections": [],
+  "analysis_mode": "simulated",
+  "models_ready": true
 }
 ```
+
+`analysis_mode` is `simulated` or `real`. `models_ready` is `true` when no models are needed (simulated mode) or when Whisper and the voice detector are loaded, and `false` while they are loading or have not been loaded yet. Neither field reveals paths or model details.
 
 | `status` | HTTP | Meaning |
 |---|---|---|
@@ -312,6 +317,10 @@ Two pure-Python building blocks for the real analysis. They use **no AI model an
 **What a real analysis does**, in order: finds the stored audio file; converts it to a 16 kHz mono WAV in a temporary folder that is always deleted afterwards; transcribes it with faster-whisper; runs the voice detector on the same WAV; runs the scam rules on the transcript with the patterns read (read-only) from `scam_patterns` and the Whisper segment start times; combines voice and scam with the risk engine; and the endpoint saves **one** `analyses` document through the same path as the simulation, so the validator still checks it. Real results never start with `[SIMULATED]` and the web page shows no "simulated" banner for them. `?scenario=` is **refused with HTTP 400** in real mode.
 
 **Speed on this laptop (measured on battery, a 13 s recording).** The **first real analysis after the server starts took about 62 s**: it loads Whisper (about 1.5 s) and the voice detector (about 13 to 15 s, more when the model file is not in the operating system's cache). After that, **an analysis took about 19 s** (conversion, Whisper and detection, one after the other). The web page shows "Running the analysis…" until it finishes. Plugged in, expect it to be faster. Only one analysis runs at a time (a lock), so two simultaneous uploads wait for each other instead of loading the models twice or running out of memory.
+
+**Preloading the models (step 7.8): `PRELOAD_MODELS=true`.** With `ANALYSIS_MODE=real` and `PRELOAD_MODELS=true`, the server loads Whisper and the voice detector **in the background when it starts**, so the first analysis does not have to wait about a minute for them. The server answers straight away (measured: `/health` answered in 0.4 s), and `GET /health` shows `"models_ready": false` until both are loaded (measured: `true` after about 31 s here, with the models already downloaded), then `true`. Simulated mode, or `PRELOAD_MODELS=false` (the default), loads nothing at start-up. If a model cannot be loaded the server **still starts**: the failure is logged by exception type only (never a path), each model is tried on its own, and the first analysis tries to load it again and, if that fails too, reports that part as failed. A request that arrives while a model is still loading waits for that same load; a model is never loaded twice.
+
+**What you see in the browser.** In real mode the Demo-only box is hidden (the server has no demo scenarios). While an analysis runs the button is off and the page says "Analyzing… This can take about 20 seconds (about a minute the first time)" with a clock showing how long it has been working. The page never sets a timeout on that request, so a slow analysis is not cut off. If it fails, a plain message says "The analysis could not be completed. Nothing was saved." with the server's generic reason (never a file path); if the connection is lost it says the analysis may still be running and to check History. The result page shows the voice label (likely genuine, likely synthetic or uncertain) with **"This is an estimate, not proof."**, the transcript, the matched scam patterns, the risk level and score, the explanation and the recommendation. If a part was not completed, a notice at the top says which parts were **NOT** checked, and each section says so too.
 
 **Run one real analysis by hand** (server in real mode, from the repository root):
 

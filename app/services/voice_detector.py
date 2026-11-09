@@ -131,6 +131,11 @@ def get_detector(settings: Settings | None = None) -> Detector:
     return _detector
 
 
+def is_loaded() -> bool:
+    """True once the voice detector model is in memory (nothing else is revealed)."""
+    return _detector is not None
+
+
 def unload_detector() -> None:
     """Forget the loaded model (frees its memory)."""
     global _detector

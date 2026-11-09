@@ -80,6 +80,11 @@ def get_transcriber(settings: Settings | None = None) -> Transcriber:
     return _transcriber
 
 
+def is_loaded() -> bool:
+    """True once the Whisper model is in memory (nothing else is revealed)."""
+    return _transcriber is not None
+
+
 def unload_transcriber() -> None:
     """Forget the loaded model (frees its memory)."""
     global _transcriber

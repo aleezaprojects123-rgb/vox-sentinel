@@ -37,6 +37,8 @@ class Settings:
     media_timeout_s: int = 60  # how long one ffmpeg / ffprobe call may run
     # Analysis mode (step 7.6): "simulated" (the default, placeholder results) or "real" (Whisper + voice detector + rules).
     analysis_mode: str = "simulated"
+    # Step 7.8: with ANALYSIS_MODE=real, load Whisper and the voice detector in the background when the server starts.
+    preload_models: bool = False
     # Whisper (step 7.6): speech-to-text for the real mode.
     whisper_model: str = "small"
     whisper_compute_type: str = "int8"
@@ -84,6 +86,9 @@ def get_settings() -> Settings:
     mode = (os.getenv("ANALYSIS_MODE") or "simulated").strip().lower()
     if mode not in ("simulated", "real"):
         raise ValueError('ANALYSIS_MODE must be "simulated" or "real"')
+    preload_text = (os.getenv("PRELOAD_MODELS") or "false").strip().lower()
+    if preload_text not in ("true", "false", "1", "0", "yes", "no"):
+        raise ValueError('PRELOAD_MODELS must be "true" or "false"')
     beam = int(os.getenv("WHISPER_BEAM_SIZE", "5"))
     if beam < 1:
         raise ValueError("WHISPER_BEAM_SIZE must be at least 1")
@@ -97,6 +102,7 @@ def get_settings() -> Settings:
         ffprobe_path=(os.getenv("FFPROBE_PATH") or "").strip() or None,
         media_timeout_s=media_timeout,
         analysis_mode=mode,
+        preload_models=preload_text in ("true", "1", "yes"),
         whisper_model=(os.getenv("WHISPER_MODEL") or "").strip() or "small",
         whisper_compute_type=(os.getenv("WHISPER_COMPUTE_TYPE") or "").strip() or "int8",
         whisper_beam_size=beam,

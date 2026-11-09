@@ -160,17 +160,33 @@
   }
 
   function analysisError(result) {
-    if (result.networkError) return networkMessage();
+    if (result.networkError) {
+      return messageBox("error", "Lost the connection to the server.",
+        "The analysis may still be running. Wait a minute, then open History to see whether the result was saved. If it was not, try again.");
+    }
     const info = errorInfo(result);
     if (result.status === 404) {
       return messageBox("error", "That submission was not found.", "It may have been removed. Go to History and pick another recording.");
     }
+    if (result.status === 400) {
+      return messageBox("error", "That demo option is not available.",
+        "The server is running real analyses, which have no demo scenarios. Reload the page and run the analysis again.");
+    }
     if (result.status === 422) {
       return messageBox("error", "The analysis request was not valid.", "Please reload the page and try again.");
     }
-    return messageBox("error", "The analysis failed, so nothing was saved.",
-      "You can try again. If it keeps failing, tell the person running the demo.",
-      info.message ? el("p", { class: "small muted", text: `Server message: ${info.message}` }) : null);
+    return messageBox("error", "The analysis could not be completed.",
+      "Nothing was saved. You can try again. If it keeps failing, tell the person running the demo.",
+      info.message ? el("p", { class: "small muted", text: `Details: ${info.message}` }) : null);
+  }
+
+  // What the server says about itself (GET /health): "simulated" or "real", and whether the models are loaded already.
+  // The answer is read again at every click, so the waiting message matches the moment. A failed request counts as "unknown".
+  async function readServerInfo() {
+    const result = await api("/health");
+    const body = result.body || {};
+    const mode = body.analysis_mode === "real" || body.analysis_mode === "simulated" ? body.analysis_mode : "unknown";
+    return { mode, modelsReady: body.models_ready === true };
   }
 
   // ------------------------------------------- "Run analysis" with Demo-only box ----
@@ -195,16 +211,40 @@
     const feedback = el("div", { "aria-live": "polite" });
     const button = el("button", { type: "button", class: "primary", text: buttonText });
 
+    // The Demo-only box belongs to the simulation: it is hidden until the server says it is NOT running real analyses.
+    demoBox.hidden = true;
+    readServerInfo().then((info) => { demoBox.hidden = info.mode === "real"; });
+
     button.addEventListener("click", async () => {
-      button.disabled = true;
-      feedback.replaceChildren(messageBox("info", "Running the analysis…", ""));
-      const query = select.value ? `?scenario=${encodeURIComponent(select.value)}` : "";
-      const result = await api(`/submissions/${submissionId}/analyses${query}`, { method: "POST" });
+      button.disabled = true; // one analysis at a time: the button stays off until the answer comes back
+      select.disabled = true;
+      const info = await readServerInfo();
+      const real = info.mode === "real";
+      let timer = null;
+      if (real) {
+        // A real analysis is slow (about 20 s, about a minute the first time while the models load), so say so, and show the time passing.
+        const clock = el("p", { class: "small muted", text: "Working for 0 s…" });
+        feedback.replaceChildren(messageBox("info", "Analyzing…",
+          "This can take about 20 seconds (about a minute the first time). Please keep this page open.", clock));
+        const started = Date.now();
+        timer = setInterval(() => { clock.textContent = `Working for ${Math.round((Date.now() - started) / 1000)} s…`; }, 1000);
+      } else {
+        feedback.replaceChildren(messageBox("info", "Running the analysis…", ""));
+      }
+      const query = !real && select.value ? `?scenario=${encodeURIComponent(select.value)}` : "";
+      let result;
+      try {
+        // No timeout and no abort signal on purpose: a slow analysis must never be cut off by the page.
+        result = await api(`/submissions/${submissionId}/analyses${query}`, { method: "POST" });
+      } finally {
+        if (timer !== null) clearInterval(timer);
+      }
       if (result.status === 201 && result.body && validId(result.body._id)) {
         location.hash = `#/result/${submissionId}/${result.body._id}`;
         return;
       }
       button.disabled = false;
+      select.disabled = false;
       feedback.replaceChildren(analysisError(result));
     });
 
@@ -312,11 +352,24 @@
     return el("p", { class: "muted small", text: `Status: ${status === undefined ? "unknown" : status}` });
   }
 
+  // Says plainly which parts were NOT checked, instead of hiding it in the small print of each section.
+  function incompleteNotice(analysis) {
+    const missing = [];
+    if (!analysis.voice_analysis || analysis.voice_analysis.status !== "completed") missing.push("the voice check");
+    if (!analysis.transcript || analysis.transcript.status !== "completed") missing.push("the transcript");
+    if (!analysis.scam_analysis || analysis.scam_analysis.status !== "completed") missing.push("the scam check");
+    if (missing.length === 0) return null;
+    return el("div", { class: "message warning", role: "status" },
+      el("p", { class: "title", text: "Not everything was checked." }),
+      el("p", { text: `These parts were NOT completed: ${missing.join(", ")}. They are shown below as not checked, and the risk level only uses the parts that did finish.` }));
+  }
+
   function voiceSection(analysis) {
     const voice = analysis.voice_analysis || {};
     const body = [];
     if (voice.status === "completed") {
       body.push(el("p", { class: "big", text: VOICE_TEXT[voice.label] || `Result: ${voice.label}` }));
+      body.push(el("p", { class: "estimate", text: "This is an estimate, not proof." }));
       if (typeof voice.confidence === "number") {
         body.push(el("p", { text: `Model score: ${voice.confidence.toFixed(2)} (a likelihood, not a certainty).` }));
       }
@@ -442,6 +495,8 @@
     if (isSimulated(chosen)) {
       parts.push(el("div", { class: "sim-banner", role: "note", text: "SIMULATED RESULT - the AI is not connected yet" }));
     }
+    const notice = incompleteNotice(chosen);
+    if (notice) parts.push(notice); // never push null: replaceChildren would show it as the text "null"
     parts.push(
       el("p", { class: "muted", text: `Analysis made ${formatDate(chosen.created_at)}.` }),
       voiceSection(chosen), transcriptSection(chosen), scamSection(chosen), riskSection(chosen));
