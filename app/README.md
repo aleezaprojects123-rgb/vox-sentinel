@@ -2,7 +2,7 @@
 
 Python backend for Vox Sentinel: FastAPI + PyMongo, talking to the `VoxSentinel` MongoDB database that was built in Phases 1-5.
 
-**Status: steps 6.1 to 6.6.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Reports are not built yet. No real transcription or voice detection exists yet (Phase 7).
+**Status: steps 6.1 to 6.6, and Phase 7 steps 7.1 and 7.2.** The Python 3.12 environment, the settings, the MongoDB connection, a `/health` endpoint, the read-only GET endpoints (users, submissions, analyses, scam patterns), the audio upload (`POST /submissions`), a **simulated** analysis (`POST /submissions/{audio_id}/analyses`), and simple **web pages** (Upload, Result, History) exist. Step 7.1 adds FFmpeg/ffprobe helpers (the upload now reads real audio details with ffprobe when it is installed) and step 7.2 adds a Whisper benchmark tool. **Whisper and the voice detector are not connected to the analysis endpoint yet**, so no real transcription or voice detection happens; results are still simulated. Reports are not built yet.
 
 ## What you need first
 
@@ -38,6 +38,9 @@ copy .env.example .env
 | `MONGODB_TIMEOUT_MS` | `3000` | How long to wait for MongoDB before reporting it unavailable |
 | `MAX_UPLOAD_MB` | `25` | Largest audio file the upload accepts |
 | `UPLOAD_DIR` | `app/uploads` | Where raw audio is saved (relative to the repository root) |
+| `FFMPEG_PATH` | empty (use PATH) | Full path to `ffmpeg.exe`, only if you want a specific copy |
+| `FFPROBE_PATH` | empty (use PATH) | Full path to `ffprobe.exe`, only if you want a specific copy |
+| `MEDIA_TIMEOUT_SECONDS` | `60` | How long one ffmpeg / ffprobe call may run before it is stopped |
 
 `.env` is ignored by Git. Never commit passwords or connection strings with credentials.
 
@@ -127,7 +130,9 @@ What it checks and does:
 
 mutagen does not give a sample rate for Opus, but `audio_submissions.sample_rate` is required. Opus audio is decoded at 48000 Hz by default (RFC 7845), so for Opus (including `.ogg` files that hold Opus) the upload stores **`sample_rate: 48000`** and records **`metadata.sample_rate_source: "opus_decoder_default"`**. The sample rate in the Opus header is only the original recording rate (informational), so it is not used. `duration` and `channels` are still read from the file, and an Opus file without them is rejected. Every other format stores `sample_rate_source: "file_header"`.
 
-This 48000 is an assumption about decoding, not a value read from the file. Anything that later reads `sample_rate` should check `metadata.sample_rate_source` first. **Phase 7 (FFmpeg / ffprobe) is meant to replace this assumption** with values read by a real decoder; at that point the Opus rule and this note should be removed.
+This 48000 is an assumption about decoding, not a value read from the file. Anything that later reads `sample_rate` should check `metadata.sample_rate_source` first.
+
+**Since step 7.1 the assumption is only a fallback.** When ffprobe is available, the upload stores the sample rate, duration and channels that ffprobe reports and sets `metadata.sample_rate_source: "ffprobe"` for every format, Opus included (see "FFmpeg and ffprobe" below). The Opus default of 48000 (`opus_decoder_default`) is now used only when ffprobe is missing or cannot read the file. Once FFmpeg is a required part of the setup, the Opus rule and this note can be removed.
 
 `mutagen` checks the header and structure, not a full decode. Real decoding also comes with FFmpeg in Phase 7.
 
@@ -183,9 +188,52 @@ Design rules followed by the pages:
 - **Same-origin only.** `/` is sent with a Content-Security-Policy that allows scripts, styles and data only from this server.
 - **No change to the API.** The pages only use the existing endpoints. Unknown paths still get the same JSON "Not Found". To show the length of each recording, the History screen asks `GET /submissions/{id}` once per recording (and `GET /submissions/{id}/analyses` for its latest analysis); that is fine for a few recordings and would need a dedicated endpoint for many.
 
+## FFmpeg and ffprobe (step 7.1)
+
+Install FFmpeg once (a per-user install, no administrator rights were needed), then open a **new** terminal so it is on `PATH`:
+
+```bash
+winget install --id Gyan.FFmpeg.Essentials --exact
+```
+
+```bash
+ffmpeg -version
+```
+
+```bash
+ffprobe -version
+```
+
+If a server was already running when you installed FFmpeg, restart it (and its terminal): a running program does not see a changed `PATH`. To use a specific copy instead of the one on `PATH`, set `FFMPEG_PATH` / `FFPROBE_PATH` in `.env`.
+
+What the code does with it (`app/utils/media.py`):
+
+- **`probe_audio(path)`** reads the real duration, sample rate and channel count of a file with ffprobe.
+- **`convert_to_wav16k_mono(path, folder)`** and **`temporary_wav16k_mono(path)`** convert any audio file to a 16 kHz mono WAV, the form speech models want. The converted file always has the fixed name `audio_16k_mono.wav` and, with `temporary_wav16k_mono`, lives in a temporary folder in the system temp location (refused if that were inside the repository) that is deleted afterwards, also when something fails. Nothing uses the conversion yet; it is for Whisper and the voice detector later.
+- **Safe process calls.** Both programs are started with an argument list and never through a shell, with a timeout and no input, and file paths are made absolute first. A hostile file name cannot run a command or act as an option (the test suite checks this with real programs).
+- **In the upload:** mutagen still checks that the file really is the claimed type of audio. Then, if ffprobe is available, its duration, sample rate and channels are stored and `metadata.sample_rate_source` is `"ffprobe"` (also for Opus, so the 48000 assumption is not used). If ffprobe is not installed, or cannot read a file mutagen accepted, the upload behaves exactly as in step 6.4 (`file_header` / `opus_decoder_default`). ffprobe never makes a bad file acceptable.
+
+## Whisper benchmark (step 7.2)
+
+`requirements-ai.txt` (repository root) holds the AI packages, kept apart from `requirements.txt`. For now it only pins `faster-whisper` (about 82 MB to download, 17 packages). `torch`, `torchaudio` and `librosa` are not installed.
+
+```bash
+.venv\Scripts\python.exe -m pip install -r requirements-ai.txt
+```
+
+`app/tools/whisper_benchmark.py` transcribes every audio file (WAV, MP3, M4A, OGG, OPUS, FLAC) in a folder with Whisper **small** and then **base** (int8, CPU) and prints, per file, the seconds taken, the detected language and the transcript, plus the model load time (separately), the one-off download time, the real-time factor and the RAM used. The default folder is `C:\vox-sentinel-testaudio`; use `--audio-dir` for another one.
+
+```bash
+.venv\Scripts\python.exe -m app.tools.whisper_benchmark
+```
+
+- It **never writes to MongoDB or into the repository** and never copies your audio. If the folder is missing or has no audio it says so and downloads nothing. With fewer than 3 files it says so and uses what is there.
+- **Model files go to the normal Hugging Face cache** (`C:\Users\<you>\.cache\huggingface\hub`, about 461 MB for small and 138 MB for base), never into the repo. The script refuses to run if that cache is set to a folder inside the repository.
+- It is not part of the test suite (it downloads models and takes minutes). Its file handling and refusals are tested in `app/tests/test_whisper_benchmark.py`.
+
 ## Run the tests
 
-The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. The web-page tests (`test_static.py`) only read: they check that the page and its files are served with the right headers, that nothing in the API changed, and that no static file contains an HTML-injection call (`innerHTML` and similar) or an external URL. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
+The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. The web-page tests (`test_static.py`) only read: they check that the page and its files are served with the right headers, that nothing in the API changed, and that no static file contains an HTML-injection call (`innerHTML` and similar) or an external URL. **ffprobe in the tests:** since step 7.1 the upload prefers ffprobe, so by default every test runs with ffprobe treated as "unavailable" (the older tests describe the mutagen-only behaviour and must give the same result on a computer without FFmpeg). Tests marked `real_ffprobe` use the real programs (`test_media.py`, `test_upload_ffprobe.py`) and are skipped if FFmpeg is not installed. Open a new terminal after installing FFmpeg so that `PATH` includes it. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
 
 ```bash
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -209,7 +257,9 @@ app/
 │   ├── audio.py     reading real audio metadata with mutagen
 │   ├── db.py        MongoDB connection and the health check
 │   ├── ids.py       safe conversion of id strings to ObjectId
+│   ├── media.py     ffprobe / ffmpeg helpers: real audio details, conversion to 16 kHz mono WAV
 │   └── serialize.py ObjectId -> string, datetime -> ISO text
+├── tools/         developer tools, e.g. the Whisper benchmark (not used by the web app)
 ├── static/        the web pages: index.html, app.css, app.js (plain, no external resources)
 ├── uploads/       raw audio saved by the upload (created when needed, ignored by Git)
 └── tests/         pytest tests for every endpoint

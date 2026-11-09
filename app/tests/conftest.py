@@ -31,6 +31,29 @@ OBJECT_ID = re.compile(r"^[0-9a-f]{24}$")
 ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "real_ffprobe: run this test with the real ffprobe (the default is 'ffprobe unavailable')")
+
+
+@pytest.fixture(autouse=True)
+def _ffprobe_unavailable_by_default(request, monkeypatch):
+    """Since step 7.1 the upload prefers ffprobe's values when ffprobe exists on the computer.
+
+    The tests written before that step describe the mutagen-only behaviour (sample_rate_source "file_header" /
+    "opus_decoder_default"), which must keep working exactly as before when ffprobe is unavailable. So every test
+    runs with ffprobe "unavailable" unless it is marked @pytest.mark.real_ffprobe. This also makes the older
+    tests give the same result on a computer without FFmpeg.
+    """
+    if request.node.get_closest_marker("real_ffprobe"):
+        return
+    from app.utils import media
+
+    def unavailable(path, *, settings=None, timeout=None):
+        raise media.MediaToolUnavailable("ffprobe is switched off for this test")
+
+    monkeypatch.setattr("app.utils.media.probe_audio", unavailable)
+
+
 @pytest.fixture(scope="session")
 def client():
     with TestClient(app) as test_client:

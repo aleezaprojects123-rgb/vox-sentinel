@@ -31,6 +31,10 @@ class Settings:
     # Folder for raw audio, relative to the repository root, with forward slashes.
     # The same relative path is what audio_submissions.audio_url stores.
     upload_dir: str = "app/uploads"
+    # FFmpeg / ffprobe (step 7.1). None means "look for the program on PATH".
+    ffmpeg_path: str | None = None
+    ffprobe_path: str | None = None
+    media_timeout_s: int = 60  # how long one ffmpeg / ffprobe call may run
 
     @property
     def max_upload_bytes(self) -> int:
@@ -53,10 +57,16 @@ def get_settings() -> Settings:
     max_mb = int(os.getenv("MAX_UPLOAD_MB", "25"))
     if max_mb < 1:
         raise ValueError("MAX_UPLOAD_MB must be at least 1")
+    media_timeout = int(os.getenv("MEDIA_TIMEOUT_SECONDS", "60"))
+    if media_timeout < 1:
+        raise ValueError("MEDIA_TIMEOUT_SECONDS must be at least 1")
     return Settings(
         mongodb_uri=os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
         mongodb_db_name=os.getenv("MONGODB_DB_NAME", "VoxSentinel"),
         mongodb_timeout_ms=int(os.getenv("MONGODB_TIMEOUT_MS", "3000")),
         max_upload_mb=max_mb,
         upload_dir=_clean_upload_dir(os.getenv("UPLOAD_DIR", "app/uploads")),
+        ffmpeg_path=(os.getenv("FFMPEG_PATH") or "").strip() or None,
+        ffprobe_path=(os.getenv("FFPROBE_PATH") or "").strip() or None,
+        media_timeout_s=media_timeout,
     )
