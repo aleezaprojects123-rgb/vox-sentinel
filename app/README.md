@@ -231,6 +231,46 @@ What the code does with it (`app/utils/media.py`):
 - **Model files go to the normal Hugging Face cache** (`C:\Users\<you>\.cache\huggingface\hub`, about 461 MB for small and 138 MB for base), never into the repo. The script refuses to run if that cache is set to a folder inside the repository.
 - It is not part of the test suite (it downloads models and takes minutes). Its file handling and refusals are tested in `app/tests/test_whisper_benchmark.py`.
 
+## Scam rule engine and risk engine (steps 7.4 and 7.5)
+
+Two pure-Python building blocks for the real analysis. They use **no AI model, no database and no network**, are **not wired into the analysis endpoint yet**, and write nothing to MongoDB. All labels, severities and field names are those of `docs/database-design.md`, the analyses validator and the seed data. **Every threshold, score and band below is provisional**, like the labels in the design document.
+
+### Scam rule engine: `app/services/scam_rules.py`
+`analyze_scam_content(text, patterns, segments=None, language=None)` returns a `scam_analysis` (`label`, `matched_patterns`, `status`). `app/services/scam_pattern_loader.py` is a separate, read-only loader (`load_scam_patterns(db)`) that reads the catalogue from the `scam_patterns` collection, so unit tests never need the database.
+
+- **Whole words and phrases, any capitalisation.** The text and every keyword are cut into words; a keyword matches only when all its words stand next to each other. `prize` does not match inside `surprised`, and `pin` not inside `spinning`. There is no stemming (`gift card` does not match `gift cards`).
+- **Punctuation and spacing are ignored.** "claim... your   prize!!!" matches "claim your prize". Apostrophes (also curly ones) stay inside words.
+- **Spelled-out letters as Whisper writes them.** A run of **3 or more** single letters separated only by spaces, dots, hyphens or commas is read as one word: "O T P", "O.T.P.", "o-t-p" and "P. I. N." match the keywords `OTP` and `PIN`. Runs of one or two letters are left alone, so "I saw a cat" is never merged.
+- **`matched_text` is the transcript's own text** (original capitalisation and punctuation). Each distinct phrase is reported once, at its first occurrence, in the order said.
+- **`pattern_id`** is included when the pattern has an `_id`. **`start_sec`** is included when Whisper segments are given: the start of the first segment that contains the phrase (a segment start, not the exact word time; a phrase split across two segments gets none).
+- **The label rule (provisional, follows the seed).** Each distinct match earns points by severity: high 3, medium 2, low 1. **0 points: `none_detected`; 1 to 5: `possible_scam`; 6 or more: `likely_scam`.** One high match (3) is `possible_scam`, like the seed's first bank-call analysis; the seed's four-match results (9 to 11 points) are `likely_scam`. Two high matches, or three medium ones, reach `likely_scam`.
+- **No transcript** (`None`): status `failed`, label `none_detected`, no matches, which, as in the seed data, means *nothing was checked*. **An empty transcript** (no speech): status `completed`, `none_detected`.
+- On the seed transcripts the engine finds the same labels as the seed analyses and sometimes one more phrase (a second keyword of the same pattern, e.g. "your card is blocked" and "immediately"), which is intended.
+
+### Risk engine: `app/services/risk_engine.py`
+`assess_risk(voice_analysis, scam_analysis)` returns the `risk_assessment` (`level`, `score` 0-100, a plain-language `explanation` naming the evidence, and a `recommendation`). Only this function combines the two independent results. **Score bands (provisional, same as the simulation): Safe below 20, Suspicious 20 to 79, High Risk 80 and above.**
+
+| Voice \ Scam | `none_detected` | `possible_scam` | `likely_scam` |
+|---|---|---|---|
+| `likely_genuine` | Safe 10 | Suspicious 55 | High Risk 80-90 |
+| `likely_synthetic` | Suspicious 45 | Suspicious 70 | High Risk 87-97 |
+| `uncertain` | Suspicious 35 | Suspicious 60 | High Risk 80-90 |
+
+(For `likely_scam` the score rises by 1 for each scam point above 6, at most +10.)
+
+- **A synthetic voice alone is never High Risk**: High Risk needs a likely scam in the transcript.
+- **A genuine voice never hides scam indicators**: any matched pattern makes the level at least Suspicious.
+- **An uncertain voice stays uncertain**: it counts as no evidence either way, and the explanation says so.
+- Matches listed under the label `none_detected` are treated cautiously (at least `possible_scam`).
+
+**Partial failure: PROPOSAL, Aleeza must review this rule.** It is not in the design documents, so it is a proposal and not a decision. A check counts as *not checked* when its status is anything other than `completed` (failed, or still pending).
+
+- **Both checks not completed:** `assess_risk` raises `RiskAssessmentError`. The caller must save **nothing** and return an error.
+- **One check not completed:** the other result is used alone, the explanation says clearly which part was **NOT checked**, and the level is **never Safe** (at least Suspicious), because an unchecked recording is not a clean one.
+  - scam checked alone: `none_detected` Suspicious 30, `possible_scam` Suspicious 55, `likely_scam` High Risk 80-90.
+  - voice checked alone: `likely_genuine` Suspicious 30, `uncertain` Suspicious 40, `likely_synthetic` Suspicious 50 (a voice result alone is never High Risk).
+- The recommendation then also says that the missing check should be run again.
+
 ## Run the tests
 
 The tests call the real API against the seeded `VoxSentinel` database. The read tests only send `GET` requests. The upload and analysis tests do write, to the real database and to a throw-away folder inside `app/uploads/`, using audio generated in memory (nothing is committed), and they remove every document and file they create. The analysis tests check every simulated document against the real `analyses` validator read from MongoDB. The web-page tests (`test_static.py`) only read: they check that the page and its files are served with the right headers, that nothing in the API changed, and that no static file contains an HTML-injection call (`innerHTML` and similar) or an external URL. **ffprobe in the tests:** since step 7.1 the upload prefers ffprobe, so by default every test runs with ffprobe treated as "unavailable" (the older tests describe the mutagen-only behaviour and must give the same result on a computer without FFmpeg). Tests marked `real_ffprobe` use the real programs (`test_media.py`, `test_upload_ffprobe.py`) and are skipped if FFmpeg is not installed. Open a new terminal after installing FFmpeg so that `PATH` includes it. When the suite ends it checks that the counts are back to 5 / 10 / 10 / 8. If MongoDB is down or the data is not the unmodified Phase 2 seed, the tests are skipped. Install the test packages, then run from the repository root:
@@ -252,6 +292,9 @@ app/
 ├── api/           routers: users, submissions, analyses, scam_patterns
 ├── services/
 │   ├── analysis_service.py     analyze_audio(): the simulated analysis (Phase 7 replaces its inside)
+│   ├── risk_engine.py          assess_risk(): voice + scam -> risk_assessment (pure Python, not wired in yet)
+│   ├── scam_pattern_loader.py  read-only loader of the scam_patterns catalogue
+│   ├── scam_rules.py           analyze_scam_content(): the scam rule engine (pure Python, not wired in yet)
 │   └── submission_service.py   saving an upload and creating its submission
 ├── utils/
 │   ├── audio.py     reading real audio metadata with mutagen
