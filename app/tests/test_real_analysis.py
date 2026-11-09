@@ -178,7 +178,8 @@ def test_segment_start_times_reach_the_matches(real):
     real.configure(text=" ".join(s["text"] for s in segs), segments=segs)
     _, r = analyse(real)
     times = {m["matched_text"]: m["start_sec"] for m in r.json()["scam_analysis"]["matched_patterns"]}
-    assert times == {"this is the fraud department": 0.0, "tell me your PIN": 3.0, "right away": 3.0}
+    # at least these (the catalogue may also hold the extra patterns, which can add more matches)
+    assert {"this is the fraud department": 0.0, "tell me your PIN": 3.0, "right away": 3.0}.items() <= times.items()
 
 
 # =========================================================== one part failing ====

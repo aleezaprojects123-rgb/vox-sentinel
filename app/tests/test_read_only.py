@@ -1,6 +1,6 @@
 """Only the upload endpoint may write. Every other route is read-only, and the data must not change."""
 
-from conftest import SEED_COUNTS
+from conftest import counts_match_seed
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 # The only write routes so far: uploading an audio file (step 6.4) creates one audio_submissions document,
@@ -27,4 +27,4 @@ def test_other_write_requests_are_rejected_with_405(client, users_by_email):
 
 
 def test_document_counts_are_unchanged_after_the_tests(client):
-    assert client.get("/health").json()["collections"] == SEED_COUNTS
+    assert counts_match_seed(client.get("/health").json()["collections"])

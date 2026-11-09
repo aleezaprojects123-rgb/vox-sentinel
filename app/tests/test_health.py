@@ -1,6 +1,6 @@
 """GET /health"""
 
-from conftest import SEED_COUNTS
+from conftest import counts_match_seed
 
 
 def test_health_ok(client):
@@ -9,6 +9,6 @@ def test_health_ok(client):
     body = r.json()
     assert body["status"] == "ok"
     assert body["database"] == "VoxSentinel"
-    assert body["collections"] == SEED_COUNTS
+    assert counts_match_seed(body["collections"])  # 5 / 10 / 10 and 8 patterns (or 8 plus the extras)
     assert body["missing_collections"] == []
     assert "mongodb://" not in r.text  # the connection string is never returned
