@@ -11,6 +11,7 @@ Reports come in a later step.
 
 from __future__ import annotations
 
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -76,6 +77,10 @@ PAGE_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
+# Windows can map .js to text/plain in its registry, and the page sends "nosniff", so a browser would refuse to run the
+# script. Register the two types explicitly before the files are mounted, so the answer never depends on the registry.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 

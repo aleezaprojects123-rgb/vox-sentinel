@@ -63,10 +63,12 @@ def test_the_page_links_to_the_three_screens(client):
 def test_static_files_are_served_with_the_right_types(client):
     js = client.get("/static/app.js")
     css = client.get("/static/app.css")
-    assert js.status_code == 200 and "javascript" in js.headers["content-type"]
+    # Exact types, whatever the operating system's registry says: with "nosniff" a browser refuses a script served as text/plain.
+    assert js.status_code == 200 and js.headers["content-type"].startswith("text/javascript")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css")
-    assert js.text == (STATIC / "app.js").read_text(encoding="utf-8")
-    assert css.text == (STATIC / "app.css").read_text(encoding="utf-8")
+    # Compare bytes: the server sends the file exactly as stored, and read_text() would turn Windows CRLF line endings into LF.
+    assert js.content == (STATIC / "app.js").read_bytes()
+    assert css.content == (STATIC / "app.css").read_bytes()
 
 
 def test_missing_static_file_is_404_and_paths_cannot_escape_the_folder(client):
