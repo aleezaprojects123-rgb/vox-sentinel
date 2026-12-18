@@ -111,6 +111,17 @@ class _TransformersDetector:
         return float(torch.softmax(logits, dim=-1)[0][self.fake_index].item())
 
 
+class _AveragedDetector:
+    """Two models on the same audio; the fake probability is the plain average of theirs."""
+
+    def __init__(self, first: Detector, second: Detector):
+        self.detectors = (first, second)
+        self.model_name = f"{first.model_name} + {second.model_name}"
+
+    def fake_probability(self, samples: np.ndarray) -> float:
+        return sum(d.fake_probability(samples) for d in self.detectors) / len(self.detectors)
+
+
 _detector: Detector | None = None
 _detector_lock = threading.Lock()
 
@@ -123,7 +134,10 @@ def get_detector(settings: Settings | None = None) -> Detector:
             if _detector is None:
                 settings = settings or get_settings()
                 try:
-                    _detector = _TransformersDetector(settings.voice_model)
+                    detector = _TransformersDetector(settings.voice_model)
+                    if settings.voice_model_second:  # if either model cannot be loaded, the voice check fails (no silent fallback)
+                        detector = _AveragedDetector(detector, _TransformersDetector(settings.voice_model_second))
+                    _detector = detector
                 except VoiceDetectorError:
                     raise
                 except Exception as exc:  # download failure, missing files, out of memory, broken install ... (type only: messages can hold paths)

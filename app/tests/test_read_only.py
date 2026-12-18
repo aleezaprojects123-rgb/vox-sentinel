@@ -1,14 +1,16 @@
-"""Only the upload endpoint may write. Every other route is read-only, and the data must not change."""
+"""Only the listed routes may write. Every other route is read-only, and the data must not change."""
 
 from conftest import counts_match_seed
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 # The only write routes so far: uploading an audio file (step 6.4) creates one audio_submissions document,
 # and running the simulated analysis (step 6.5) creates one analyses document.
-ALLOWED_WRITE_ROUTES = {("POST", "/submissions"), ("POST", "/submissions/{audio_id}/analyses")}
+# The web screens add: create a user (Users screen) and add / edit / delete a scam pattern (Scam Patterns screen).
+ALLOWED_WRITE_ROUTES = {("POST", "/submissions"), ("POST", "/submissions/{audio_id}/analyses"), ("POST", "/ui/users"),
+                        ("POST", "/ui/patterns"), ("PUT", "/ui/patterns/{pattern_id}"), ("DELETE", "/ui/patterns/{pattern_id}")}
 
 
-def test_only_the_upload_and_analysis_routes_accept_a_write_method(client):
+def test_only_the_listed_routes_accept_a_write_method(client):
     # The OpenAPI schema lists every real route. (app.routes is not enough: included routers
     # appear there as opaque wrapper objects, which would make this check pass without looking.)
     paths = client.get("/openapi.json").json()["paths"]

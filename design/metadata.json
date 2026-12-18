@@ -1,0 +1,6 @@
+{
+  "name": "Vox Sentinel",
+  "description": "Voice recording authenticity and scam risk analysis workspace for checking AI-generated speech and suspicious content.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

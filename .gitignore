@@ -34,3 +34,6 @@ desktop.ini
 # Draw.io backups
 *.drawio.bkp
 .$*.drawio.bkp
+
+# Trained model files (too large for Git)
+models/

@@ -46,6 +46,7 @@ class Settings:
     whisper_language: str | None = None   # None: let Whisper detect the language
     # Voice detector (step 7.3). The thresholds are PROVISIONAL (see app/README.md).
     voice_model: str = "garystafford/wav2vec2-deepfake-voice-detector"
+    voice_model_second: str | None = None  # optional: score with both models and average them
     voice_max_seconds: float = 15.0        # only the first N seconds of a recording are analysed
     voice_window_seconds: float = 10.0     # windows are at most this long (equal-sized pieces of the analysed part)
     voice_synthetic_threshold: float = 0.85  # fake probability >= this: likely_synthetic
@@ -108,6 +109,7 @@ def get_settings() -> Settings:
         whisper_beam_size=beam,
         whisper_language=(os.getenv("WHISPER_LANGUAGE") or "").strip().lower() or None,
         voice_model=(os.getenv("VOICE_DETECTOR_MODEL") or "").strip() or "garystafford/wav2vec2-deepfake-voice-detector",
+        voice_model_second=(os.getenv("VOICE_DETECTOR_SECOND_MODEL") or "").strip() or None,
         voice_max_seconds=voice_max,
         voice_window_seconds=voice_window,
         voice_synthetic_threshold=synthetic_at,

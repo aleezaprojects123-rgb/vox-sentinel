@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
@@ -20,6 +20,7 @@ router = APIRouter(tags=["submissions"])
 def upload_submission(
     user_id: str = Form(..., description="The user who submits the recording (24-character id)"),
     file: UploadFile = File(..., description="wav, mp3, m4a, ogg, opus or flac, at most MAX_UPLOAD_MB"),
+    source_app: Literal["web_app", "phone_call", "whatsapp", "voicemail", "telegram", "email", "other"] = Form("web_app"),
     settings: Settings = Depends(get_settings),
 ) -> JSONResponse:
     """Upload one audio file. Creates only the audio_submissions document (no analysis).
@@ -37,7 +38,7 @@ def upload_submission(
     if db.users.find_one({"_id": oid}, {"_id": 1}) is None:
         raise HTTPException(status_code=404, detail="User not found")
     try:
-        document = create_submission(db=db, settings=settings, user_id=oid, original_name=file.filename, stream=file.file)
+        document = create_submission(db=db, settings=settings, user_id=oid, original_name=file.filename, stream=file.file, source_app=source_app)
     except UploadError as exc:
         detail = {"error": exc.code, "message": exc.message, **exc.extra}
         return JSONResponse(status_code=exc.status_code, content={"detail": detail})

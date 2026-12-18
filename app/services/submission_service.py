@@ -128,7 +128,8 @@ def _probe(path: Path, settings: Settings) -> media.ProbeResult | None:
 
 
 # -------------------------------------------------------------------- main ----
-def create_submission(*, db, settings: Settings, user_id: ObjectId, original_name: str | None, stream: BinaryIO) -> dict[str, Any]:
+def create_submission(*, db, settings: Settings, user_id: ObjectId, original_name: str | None, stream: BinaryIO,
+                      source_app: str = SOURCE_APP) -> dict[str, Any]:
     """Store an uploaded audio file and its audio_submissions document; return the stored document."""
     display_name = clean_original_name(original_name)
     extension = allowed_extension(display_name)
@@ -200,7 +201,7 @@ def create_submission(*, db, settings: Settings, user_id: ObjectId, original_nam
             "sample_rate": sample_rate,           # int, Hz
             "channels": channels,                 # int
             "metadata": metadata,
-            "source_app": SOURCE_APP,
+            "source_app": source_app,
             "created_at": datetime.now(timezone.utc),
         }
 

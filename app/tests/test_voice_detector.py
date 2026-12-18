@@ -343,3 +343,20 @@ def test_the_model_cache_is_outside_the_repository():
     from app.utils.model_cache import cache_dir_inside_repo
 
     assert cache_dir_inside_repo() is None
+
+
+def test_a_second_model_is_averaged_with_the_first(monkeypatch):
+    class Fake:
+        def __init__(self, model_id):
+            self.model_name = model_id
+            self.value = {"one": 0.6, "two": 1.0}[model_id]
+
+        def fake_probability(self, samples):
+            return self.value
+
+    monkeypatch.setattr(vd, "_TransformersDetector", Fake)
+    monkeypatch.setattr(vd, "_detector", None)
+    detector = vd.get_detector(Settings("m", "d", 1, voice_model="one", voice_model_second="two"))
+    assert detector.model_name == "one + two"
+    assert abs(detector.fake_probability(None) - 0.8) < 1e-9
+

@@ -19,7 +19,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import analyses, scam_patterns, submissions, users
+from app.api import analyses, scam_patterns, submissions, ui, users
 from app.config import get_settings
 from app.services import model_preload
 from app.utils import db
@@ -62,6 +62,7 @@ app.include_router(users.router)
 app.include_router(submissions.router)
 app.include_router(analyses.router)
 app.include_router(scam_patterns.router)
+app.include_router(ui.router)  # the queries behind the web screens (reads, plus user and scam pattern changes)
 
 
 # Step 6.6: the web pages (plain HTML, CSS and JavaScript in app/static/, no external resources).
@@ -69,9 +70,11 @@ app.include_router(scam_patterns.router)
 # still get the same JSON "Not Found" answer as before.
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 PAGE_HEADERS = {
-    # The page may only load scripts, styles and data from this same server (it must work offline).
+    # Scripts and data come only from this server. The one outside source is Google Fonts (the design's typefaces);
+    # without internet the page still works, with the system font.
     "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
+        "font-src https://fonts.gstatic.com; img-src 'self' data:; media-src blob:; connect-src 'self'; "
         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",

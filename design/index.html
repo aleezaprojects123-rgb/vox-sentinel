@@ -1,0 +1,2279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vox Sentinel — Voice Authenticity &amp; Scam Risk Analysis</title>
+    <meta
+      name="description"
+      content="Voice recording authenticity and scam risk analysis workspace for checking AI-generated speech and suspicious content."
+    />
+    <meta property="og:title" content="Vox Sentinel" />
+    <meta
+      property="og:description"
+      content="Voice recording authenticity and scam risk analysis workspace for checking AI-generated speech and suspicious content."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="app-shell" id="app-shell">
+      <!-- Mobile backdrop when sidebar drawer is open -->
+      <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <!-- Persistent Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+          <a href="#/upload" class="brand-link" id="brand-home-link">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="76" height="62" viewBox="0 0 96 78" fill="none">
+                <defs>
+                  <linearGradient id="vs-logo-shield" x1="22" y1="8" x2="74" y2="66" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="50%" stop-color="#6366F1" />
+                    <stop offset="100%" stop-color="#A855F7" />
+                  </linearGradient>
+                  <linearGradient id="vs-logo-wave" x1="4" y1="39" x2="92" y2="39" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="50%" stop-color="#818CF8" />
+                    <stop offset="100%" stop-color="#C084FC" />
+                  </linearGradient>
+                </defs>
+                <!-- Flanking audio wave -->
+                <g stroke="url(#vs-logo-wave)" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="8" y1="36" x2="8" y2="42" opacity="0.7" />
+                  <line x1="13" y1="31" x2="13" y2="47" />
+                  <line x1="18" y1="26" x2="18" y2="52" />
+                  <line x1="23" y1="34" x2="23" y2="44" />
+                  <line x1="73" y1="34" x2="73" y2="44" />
+                  <line x1="78" y1="26" x2="78" y2="52" />
+                  <line x1="83" y1="31" x2="83" y2="47" />
+                  <line x1="88" y1="36" x2="88" y2="42" opacity="0.7" />
+                </g>
+                <!-- Shield body -->
+                <path
+                  d="M48 6L26 14.5V35.5C26 51.2 35.6 64.5 48 69.5C60.4 64.5 70 51.2 70 35.5V14.5L48 6Z"
+                  fill="#171E4B"
+                  stroke="url(#vs-logo-shield)"
+                  stroke-width="3.2"
+                />
+                <!-- Microphone -->
+                <rect x="42" y="21" width="12" height="20" rx="6" fill="#E0E7FF" />
+                <line x1="43" y1="27" x2="53" y2="27" stroke="#312E81" stroke-width="1.6" />
+                <line x1="43" y1="31" x2="53" y2="31" stroke="#312E81" stroke-width="1.6" />
+                <line x1="43" y1="35" x2="53" y2="35" stroke="#312E81" stroke-width="1.6" />
+                <path d="M36.5 34C36.5 40.6 41.6 45.8 48 45.8C54.4 45.8 59.5 40.6 59.5 34" stroke="#A5B4FC" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="48" y1="46" x2="48" y2="53" stroke="#A5B4FC" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="41" y1="53" x2="55" y2="53" stroke="#A5B4FC" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="brand-name">Vox <span class="brand-accent">Sentinel</span></span>
+          </a>
+          <button
+            type="button"
+            class="icon-btn sidebar-close-btn"
+            id="sidebar-close-btn"
+            aria-label="Close navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav">
+          <div class="nav-group" role="group" aria-labelledby="nav-group-user-label">
+            <div class="nav-group-label" id="nav-group-user-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" />
+              </svg>
+              <span>User</span>
+            </div>
+            <ul class="nav-list">
+              <li>
+                <a href="#/upload" class="nav-link" id="nav-upload" data-route="upload">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19z" fill="currentColor" stroke="none" opacity="0.92" />
+                    <path d="M12 15.5V10.5M9.8 12.6L12 10.4l2.2 2.2" stroke="#1e2458" stroke-width="2" />
+                  </svg>
+                  <span>Upload</span>
+                </a>
+              </li>
+              <li>
+                <a href="#/result" class="nav-link" id="nav-result" data-route="result">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="10" width="3.6" height="10" rx="1.2" />
+                    <rect x="10.2" y="4" width="3.6" height="16" rx="1.2" />
+                    <rect x="16.4" y="13" width="3.6" height="7" rx="1.2" />
+                  </svg>
+                  <span>Result</span>
+                </a>
+              </li>
+              <li>
+                <a href="#/history" class="nav-link" id="nav-history" data-route="history">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span>My History</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-group" role="group" aria-labelledby="nav-group-admin-label">
+            <div class="nav-group-label" id="nav-group-admin-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2zm0 8.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm0 1.3c2.2 0 4 1.1 4 2.5v.7H8v-.7c0-1.4 1.8-2.5 4-2.5z" />
+              </svg>
+              <span>Admin</span>
+            </div>
+            <ul class="nav-list">
+              <li>
+                <a href="#/dashboard" class="nav-link" id="nav-dashboard" data-route="dashboard">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="3" y="3" width="8" height="8" rx="2" />
+                    <rect x="13" y="3" width="8" height="8" rx="2" />
+                    <rect x="3" y="13" width="8" height="8" rx="2" />
+                    <rect x="13" y="13" width="8" height="8" rx="2" />
+                  </svg>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a href="#/search" class="nav-link" id="nav-search" data-route="search">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="M20 20l-4.6-4.6" />
+                  </svg>
+                  <span>Search</span>
+                </a>
+              </li>
+              <li>
+                <a href="#/patterns" class="nav-link" id="nav-patterns" data-route="patterns">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2.5L2.2 19.6a1.4 1.4 0 0 0 1.2 2.1h17.2a1.4 1.4 0 0 0 1.2-2.1L12 2.5zm1 15.2h-2v-2h2v2zm0-4h-2V9h2v4.7z" />
+                  </svg>
+                  <span>Scam Patterns</span>
+                </a>
+              </li>
+              <li>
+                <a href="#/users" class="nav-link" id="nav-users" data-route="users">
+                  <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-7 2c-3.8 0-7 1.9-7 4.4V20h14v-1.6C16 15.9 12.8 14 9 14zm7 .6c-.5 0-1 .1-1.5.2 1.5 1 2.5 2.4 2.5 4.2V20h5v-1.3c0-2.3-2.7-4.1-6-4.1z" />
+                  </svg>
+                  <span>Users</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer" aria-hidden="true">
+          <div class="sidebar-wave-art">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <header class="topbar" id="topbar">
+          <div class="topbar-waves" aria-hidden="true"></div>
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="icon-btn menu-toggle-btn"
+              id="menu-toggle-btn"
+              aria-label="Open navigation menu"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="topbar-breadcrumb" id="topbar-breadcrumb">
+              <span class="crumb-section" id="crumb-section">User</span>
+              <span class="crumb-slash" aria-hidden="true">/</span>
+              <span class="crumb-page" id="crumb-page">Upload</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-tagline">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l7.5 3.2v5.8c0 4.8-3.2 9-7.5 10.4-4.3-1.4-7.5-5.6-7.5-10.4V6.2L12 3z" />
+                <path d="M9 12.2l2 2 4-4.2" />
+              </svg>
+              <span>Detect AI Voices</span>
+              <span class="tagline-dot" aria-hidden="true">·</span>
+              <span>Stop Scams</span>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content" id="main-content" tabindex="-1">
+          <!-- Screen 1: Upload -->
+          <section class="view-section upload-sheet-view" id="view-upload" data-view="upload" aria-labelledby="upload-heading" hidden>
+            <div class="upload-title-row">
+              <div class="upload-title-icon" aria-hidden="true">
+                <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                  <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                  <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                  <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                  <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <h1 class="upload-page-title" id="upload-heading">Check a recording</h1>
+                <p class="upload-page-subtitle">Upload a voice file to check for AI-generated voice and scam content.</p>
+              </div>
+            </div>
+
+            <div class="upload-layout">
+              <div class="upload-form-card">
+                <form id="upload-form" novalidate>
+                  <div class="upload-select-row">
+                    <div class="field field-user-wrap">
+                      <label for="upload-user-select" class="sr-only">Select User</label>
+                      <div class="input-icon-wrap">
+                        <span class="input-leading-icon" aria-hidden="true">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z" />
+                          </svg>
+                        </span>
+                        <select id="upload-user-select" name="userId" class="input input-with-icon input-clean-select" required></select>
+                      </div>
+                    </div>
+
+                    <div class="field field-source-wrap">
+                      <label for="upload-source-select" class="sr-only">Source app</label>
+                      <select id="upload-source-select" name="sourceApp" class="input input-clean-select">
+                        <option value="Phone Call">Phone Call</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Voicemail">Voicemail</option>
+                        <option value="Telegram">Telegram</option>
+                        <option value="Email Attachment">Email Attachment</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <span class="sr-only">Audio file</span>
+                    <div
+                      class="dropzone"
+                      id="upload-dropzone"
+                      tabindex="0"
+                      role="button"
+                      aria-describedby="upload-format-note"
+                    >
+                      <input
+                        type="file"
+                        id="upload-file-input"
+                        name="audioFile"
+                        accept=".wav,.mp3,.m4a,.ogg,.opus,.flac,audio/*"
+                        hidden
+                      />
+                      <div class="dropzone-wave-bg" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span>
+                      </div>
+                      <div class="dropzone-cloud-icon" aria-hidden="true">
+                        <svg width="64" height="48" viewBox="0 0 64 48" fill="none">
+                          <defs>
+                            <linearGradient id="vs-cloud-grad" x1="8" y1="6" x2="56" y2="44" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stop-color="#3B82F6" />
+                              <stop offset="100%" stop-color="#6D28D9" />
+                            </linearGradient>
+                          </defs>
+                          <path
+                            d="M17.5 42H48.5C55.4 42 61 36.6 61 29.8C61 23.6 56.3 18.5 50.2 17.7C48.1 9.8 40.9 4 32.3 4C22.4 4 14.3 11.7 13.8 21.4C8.2 22.7 4 27.6 4 33.5C4 38.2 10 42 17.5 42Z"
+                            fill="url(#vs-cloud-grad)"
+                          />
+                          <path d="M32 33V19M32 19L25.5 25.5M32 19L38.5 25.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </div>
+                      <p class="dropzone-title" id="dropzone-title">Drag and drop your audio file here</p>
+                      <span class="dropzone-or">or</span>
+                      <span class="btn-choose-file" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" />
+                        </svg>
+                        <span>Choose File</span>
+                      </span>
+                      <p class="dropzone-note" id="upload-format-note">
+                        Accepted formats: wav, mp3, m4a, ogg, opus, flac
+                      </p>
+                    </div>
+
+                    <div class="selected-file-card" id="selected-file-card" hidden>
+                      <div class="selected-file-meta">
+                        <div class="selected-file-icon" aria-hidden="true">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+                          </svg>
+                        </div>
+                        <div class="selected-file-info">
+                          <strong class="selected-file-name" id="selected-file-name">—</strong>
+                          <span class="selected-file-details" id="selected-file-details">—</span>
+                        </div>
+                        <button type="button" class="btn-remove-file" id="remove-file-btn">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM6 9h12v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9z" />
+                          </svg>
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                      <audio id="selected-audio-preview" class="audio-preview" controls hidden></audio>
+                    </div>
+                  </div>
+
+                  <!-- Hidden accessible error alert (kept for screen readers & inline clarity) -->
+                  <div class="alert alert-error" id="upload-error-box" role="alert" hidden>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                    <div class="alert-body">
+                      <strong id="upload-error-title">Could not start analysis</strong>
+                      <p id="upload-error-message"></p>
+                    </div>
+                  </div>
+
+                  <!-- Progress Panel (live during upload/analyze) -->
+                  <div class="progress-panel" id="upload-progress-panel" aria-live="polite" hidden>
+                    <div class="progress-header">
+                      <span class="progress-label" id="upload-progress-stage">Uploading recording…</span>
+                      <span class="progress-pct mono" id="upload-progress-pct">0%</span>
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progress-track">
+                      <div class="progress-fill" id="upload-progress-fill"></div>
+                    </div>
+                    <ol class="progress-steps" id="upload-progress-steps">
+                      <li data-step="0">Upload audio file</li>
+                      <li data-step="1">Check voice authenticity</li>
+                      <li data-step="2">Transcribe speech</li>
+                      <li data-step="3">Match scam patterns</li>
+                      <li data-step="4">Compute risk score</li>
+                    </ol>
+                  </div>
+
+                  <div class="upload-cta-row">
+                    <button type="submit" class="btn-analyze-pill" id="upload-analyze-btn">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2zm-1.1 14.3L7.2 12.6l1.4-1.4 2.3 2.3 4.9-4.9 1.4 1.4-6.3 6.3z" />
+                      </svg>
+                      <span>Upload and analyze</span>
+                    </button>
+                    <button type="button" class="btn-clear-quiet" id="upload-reset-btn">Clear</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Right Shield Illustration + Checklist + Quick Demo Clips -->
+              <aside class="upload-visual-side" aria-label="Protection overview and demo clips">
+                <div class="hero-shield-stage" aria-hidden="true">
+                  <div class="shield-glow-aura"></div>
+                  <svg class="hero-shield-svg" viewBox="0 0 300 220" fill="none">
+                    <defs>
+                      <linearGradient id="hs-outer" x1="88" y1="18" x2="212" y2="188" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E0F2FE" />
+                        <stop offset="35%" stop-color="#60A5FA" />
+                        <stop offset="70%" stop-color="#6366F1" />
+                        <stop offset="100%" stop-color="#7E22CE" />
+                      </linearGradient>
+                      <linearGradient id="hs-inner" x1="150" y1="28" x2="150" y2="178" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#38BDF8" />
+                        <stop offset="48%" stop-color="#3730A3" />
+                        <stop offset="100%" stop-color="#6D28D9" />
+                      </linearGradient>
+                      <linearGradient id="hs-mic" x1="130" y1="54" x2="172" y2="132" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#BAE6FD" />
+                        <stop offset="55%" stop-color="#FFFFFF" />
+                        <stop offset="100%" stop-color="#C4B5FD" />
+                      </linearGradient>
+                      <linearGradient id="hs-wave" x1="14" y1="108" x2="286" y2="108" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.2" />
+                        <stop offset="28%" stop-color="#6366F1" />
+                        <stop offset="50%" stop-color="#38BDF8" />
+                        <stop offset="72%" stop-color="#6366F1" />
+                        <stop offset="100%" stop-color="#A855F7" stop-opacity="0.25" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Left & Right Audio Waveform -->
+                    <g stroke="url(#hs-wave)" stroke-width="4" stroke-linecap="round">
+                      <line x1="20" y1="103" x2="20" y2="113" />
+                      <line x1="31" y1="95" x2="31" y2="121" />
+                      <line x1="42" y1="84" x2="42" y2="132" />
+                      <line x1="53" y1="70" x2="53" y2="146" />
+                      <line x1="64" y1="90" x2="64" y2="126" />
+                      <line x1="75" y1="78" x2="75" y2="138" />
+                      <line x1="86" y1="98" x2="86" y2="118" />
+                      <line x1="214" y1="98" x2="214" y2="118" />
+                      <line x1="225" y1="78" x2="225" y2="138" />
+                      <line x1="236" y1="90" x2="236" y2="126" />
+                      <line x1="247" y1="70" x2="247" y2="146" />
+                      <line x1="258" y1="84" x2="258" y2="132" />
+                      <line x1="269" y1="95" x2="269" y2="121" />
+                      <line x1="280" y1="103" x2="280" y2="113" />
+                    </g>
+                    <!-- Orbiting luminous ring -->
+                    <ellipse
+                      cx="150"
+                      cy="126"
+                      rx="92"
+                      ry="28"
+                      transform="rotate(-22 150 126)"
+                      stroke="#7DD3FC"
+                      stroke-width="2.6"
+                      stroke-opacity="0.7"
+                    />
+                    <!-- Shield Outer Frame -->
+                    <path
+                      d="M150 16L84 42V104C84 148 111.5 184.5 150 198C188.5 184.5 216 148 216 104V42L150 16Z"
+                      fill="url(#hs-outer)"
+                    />
+                    <!-- Shield Inner Glass -->
+                    <path
+                      d="M150 26L94 48V103C94 141.5 117.6 173.5 150 186C182.4 173.5 206 141.5 206 103V48L150 26Z"
+                      fill="url(#hs-inner)"
+                    />
+                    <!-- Vertical center sheen -->
+                    <path
+                      d="M150 26L94 48V103C94 141.5 117.6 173.5 150 186V26Z"
+                      fill="#FFFFFF"
+                      opacity="0.1"
+                    />
+                    <!-- Microphone capsule -->
+                    <rect x="132" y="54" width="36" height="58" rx="18" fill="url(#hs-mic)" />
+                    <g stroke="#3730A3" stroke-width="3.2" stroke-linecap="round">
+                      <line x1="133" y1="71" x2="145" y2="71" />
+                      <line x1="155" y1="71" x2="167" y2="71" />
+                      <line x1="133" y1="83" x2="145" y2="83" />
+                      <line x1="155" y1="83" x2="167" y2="83" />
+                      <line x1="133" y1="95" x2="145" y2="95" />
+                      <line x1="155" y1="95" x2="167" y2="95" />
+                    </g>
+                    <!-- Mic cradle & stand -->
+                    <path
+                      d="M119 98C119 117 132.8 131.5 150 131.5C167.2 131.5 181 117 181 98"
+                      stroke="#E0F2FE"
+                      stroke-width="6.5"
+                      stroke-linecap="round"
+                    />
+                    <line x1="150" y1="132" x2="150" y2="154" stroke="#E0F2FE" stroke-width="6.5" stroke-linecap="round" />
+                    <line x1="130" y1="155" x2="170" y2="155" stroke="#E0F2FE" stroke-width="6.5" stroke-linecap="round" />
+                  </svg>
+                </div>
+
+                <div class="benefits-card">
+                  <ul class="benefits-list">
+                    <li>
+                      <span class="benefit-check" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      </span>
+                      <span>Detect AI-Generated Voices</span>
+                    </li>
+                    <li>
+                      <span class="benefit-check" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      </span>
+                      <span>Identify Scam Content</span>
+                    </li>
+                    <li>
+                      <span class="benefit-check" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                      </span>
+                      <span>Stay Safe Online</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="quick-demo-strip" id="sample-preset-list" aria-label="Try a demo recording">
+                  <span class="quick-demo-label">Try a demo clip:</span>
+                  <div class="quick-demo-btns">
+                    <button type="button" class="demo-chip demo-chip-safe" id="preset-safe-btn" data-preset="safe">Safe</button>
+                    <button type="button" class="demo-chip demo-chip-suspicious" id="preset-suspicious-btn" data-preset="suspicious">Suspicious</button>
+                    <button type="button" class="demo-chip demo-chip-high" id="preset-high-btn" data-preset="high">High Risk</button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <!-- Bottom 4 Status Strip Cards (matching mockup, wired to live upload state) -->
+            <div class="status-strip-grid" id="upload-status-strip" aria-label="Analysis status overview">
+              <div class="status-card status-uploading" id="status-card-uploading">
+                <div class="status-ring-icon" aria-hidden="true"></div>
+                <div class="status-copy">
+                  <strong>Uploading…</strong>
+                  <span id="status-uploading-text">Please wait…</span>
+                </div>
+              </div>
+
+              <div class="status-card status-analyzing" id="status-card-analyzing">
+                <div class="status-analyzing-top">
+                  <span class="status-arc-icon" aria-hidden="true">
+                    <svg width="24" height="20" viewBox="0 0 24 20" fill="none">
+                      <path d="M3 16a9 9 0 0 1 18 0" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <strong>Analyzing…</strong>
+                </div>
+                <div class="status-mini-track">
+                  <div class="status-mini-fill" id="status-analyzing-bar"></div>
+                </div>
+                <span id="status-analyzing-text">This may take a moment.</span>
+              </div>
+
+              <div class="status-card status-complete" id="status-card-complete">
+                <div class="status-complete-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+                </div>
+                <div class="status-copy">
+                  <strong>Analysis Complete!</strong>
+                  <button type="button" class="btn-view-result-sm" id="status-view-result-btn">View Result</button>
+                </div>
+              </div>
+
+              <div class="status-card status-error" id="status-card-error">
+                <div class="status-error-icon" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5L2.2 19.6a1.4 1.4 0 0 0 1.2 2.1h17.2a1.4 1.4 0 0 0 1.2-2.1L12 2.5zm1 15.2h-2v-2h2v2zm0-4h-2V9h2v4.7z" />
+                  </svg>
+                </div>
+                <div class="status-copy">
+                  <strong>Error</strong>
+                  <span id="status-error-text">Please choose a user and select a valid audio file.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 2: Result -->
+          <section class="view-section result-sheet-view" id="view-result" data-view="result" aria-labelledby="result-heading" hidden>
+            <div class="result-corner-shield" aria-hidden="true">
+              <svg viewBox="0 0 320 230" fill="none">
+                <defs>
+                  <linearGradient id="rs-outer" x1="92" y1="12" x2="228" y2="206" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#E0F2FE" />
+                    <stop offset="32%" stop-color="#60A5FA" />
+                    <stop offset="72%" stop-color="#6366F1" />
+                    <stop offset="100%" stop-color="#9333EA" />
+                  </linearGradient>
+                  <linearGradient id="rs-inner" x1="160" y1="22" x2="160" y2="190" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="46%" stop-color="#2563EB" />
+                    <stop offset="100%" stop-color="#6D28D9" />
+                  </linearGradient>
+                  <linearGradient id="rs-mic" x1="138" y1="54" x2="184" y2="142" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#E0F2FE" />
+                    <stop offset="52%" stop-color="#93C5FD" />
+                    <stop offset="100%" stop-color="#C4B5FD" />
+                  </linearGradient>
+                  <linearGradient id="rs-wave-l" x1="10" y1="112" x2="96" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25" />
+                    <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.9" />
+                  </linearGradient>
+                  <linearGradient id="rs-wave-r" x1="224" y1="112" x2="310" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.3" />
+                  </linearGradient>
+                </defs>
+                <g stroke="url(#rs-wave-l)" stroke-width="4.5" stroke-linecap="round">
+                  <line x1="22" y1="104" x2="22" y2="120" />
+                  <line x1="34" y1="88" x2="34" y2="136" />
+                  <line x1="46" y1="74" x2="46" y2="150" />
+                  <line x1="58" y1="92" x2="58" y2="132" />
+                  <line x1="70" y1="68" x2="70" y2="156" />
+                  <line x1="82" y1="86" x2="82" y2="138" />
+                </g>
+                <g stroke="url(#rs-wave-r)" stroke-width="4.5" stroke-linecap="round">
+                  <line x1="238" y1="86" x2="238" y2="138" />
+                  <line x1="250" y1="68" x2="250" y2="156" />
+                  <line x1="262" y1="92" x2="262" y2="132" />
+                  <line x1="274" y1="74" x2="274" y2="150" />
+                  <line x1="286" y1="88" x2="286" y2="136" />
+                  <line x1="298" y1="104" x2="298" y2="120" />
+                </g>
+                <ellipse cx="160" cy="134" rx="108" ry="29" transform="rotate(-18 160 134)" stroke="#BAE6FD" stroke-width="3" stroke-opacity="0.88" />
+                <ellipse cx="160" cy="134" rx="92" ry="22" transform="rotate(-18 160 134)" stroke="#C4B5FD" stroke-width="1.6" stroke-opacity="0.55" />
+                <path d="M160 12L91 40V108C91 156 119.5 194 160 210C200.5 194 229 156 229 108V40L160 12Z" fill="url(#rs-outer)" />
+                <path d="M160 23L101 46V106C101 148 126 181 160 195C194 181 219 148 219 106V46L160 23Z" fill="url(#rs-inner)" />
+                <path d="M160 23L101 46V106C101 124 105.5 140 113.5 154L198 37L160 23Z" fill="#FFFFFF" fill-opacity="0.14" />
+                <rect x="140" y="54" width="40" height="62" rx="20" fill="url(#rs-mic)" />
+                <g stroke="#1E3A8A" stroke-width="3.6" stroke-linecap="round">
+                  <line x1="142" y1="73" x2="155" y2="73" />
+                  <line x1="165" y1="73" x2="178" y2="73" />
+                  <line x1="142" y1="86" x2="155" y2="86" />
+                  <line x1="165" y1="86" x2="178" y2="86" />
+                  <line x1="142" y1="99" x2="155" y2="99" />
+                  <line x1="165" y1="99" x2="178" y2="99" />
+                </g>
+                <path d="M126 102C126 122 141 138 160 138C179 138 194 122 194 102" stroke="#E0F2FE" stroke-width="7" stroke-linecap="round" />
+                <line x1="160" y1="138" x2="160" y2="162" stroke="#E0F2FE" stroke-width="7" stroke-linecap="round" />
+                <line x1="138" y1="163" x2="182" y2="163" stroke="#E0F2FE" stroke-width="7" stroke-linecap="round" />
+                <path d="M98 112H222" stroke="#7DD3FC" stroke-width="1.6" stroke-opacity="0.48" />
+                <circle cx="108" cy="112" r="2.6" fill="#E0F2FE" />
+                <circle cx="212" cy="112" r="2.6" fill="#E0F2FE" />
+              </svg>
+            </div>
+
+            <div class="result-title-row">
+              <div class="upload-title-icon" aria-hidden="true">
+                <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                  <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                  <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                  <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                  <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                  <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="result-title-copy">
+                <h1 class="upload-page-title" id="result-heading">Analysis Result</h1>
+                <p class="upload-page-subtitle" id="result-subtitle">Here's what we found in your recording.</p>
+              </div>
+            </div>
+
+            <div id="result-loading-state" class="panel state-box" hidden>
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-bar"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+            </div>
+
+            <div id="result-error-state" class="panel state-box" hidden>
+              <div class="state-icon state-icon-error" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+              </div>
+              <h2 class="state-title" id="result-error-title">Analysis not found</h2>
+              <p class="state-text" id="result-error-message">
+                The requested analysis record could not be found. It may have been removed or the link is incomplete.
+              </p>
+              <div class="state-actions">
+                <a href="#/upload" class="btn btn-primary">Upload a Recording</a>
+                <a href="#/history" class="btn btn-secondary">Go to History</a>
+              </div>
+            </div>
+
+            <div id="result-content" class="result-stack">
+              <!-- Metadata Bar -->
+              <div class="result-meta-bar" id="result-file-meta">
+                <div class="rmeta-item rmeta-file">
+                  <span class="rmeta-file-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+                    </svg>
+                  </span>
+                  <strong id="result-file-name">—</strong>
+                </div>
+                <span class="rmeta-divider" aria-hidden="true"></span>
+                <div class="rmeta-item">
+                  <svg class="rmeta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="result-duration">—</span>
+                </div>
+                <span class="rmeta-divider" aria-hidden="true"></span>
+                <div class="rmeta-item">
+                  <svg class="rmeta-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                  </svg>
+                  <span id="result-date">—</span>
+                </div>
+                <span class="rmeta-divider" aria-hidden="true"></span>
+                <div class="rmeta-item">
+                  <svg class="rmeta-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54a7.1 7.1 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .49.42h3.84a.5.5 0 0 0 .49-.42l.36-2.54a7.1 7.1 0 0 0 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" />
+                  </svg>
+                  <span id="result-source-app">—</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span id="result-user-name">—</span>
+                </div>
+              </div>
+
+              <!-- Hero Verdict Banner -->
+              <article class="result-verdict-banner is-safe" id="result-verdict-panel">
+                <div class="rvb-shield" id="result-verdict-shield" aria-hidden="true"></div>
+                <span class="rvb-divider" aria-hidden="true"></span>
+                <div class="rvb-level">
+                  <span class="rvb-label">Risk Level</span>
+                  <span class="rvb-level-pill" id="result-risk-badge">—</span>
+                </div>
+                <span class="rvb-divider" aria-hidden="true"></span>
+                <div class="rvb-score">
+                  <span class="rvb-label">Risk Score</span>
+                  <div class="rvb-score-value">
+                    <strong class="tabular" id="result-risk-score">—</strong>
+                    <span class="tabular">/ 100</span>
+                  </div>
+                </div>
+                <span class="rvb-divider" aria-hidden="true"></span>
+                <div class="rvb-summary">
+                  <span class="rvb-summary-icon" id="result-summary-icon" aria-hidden="true"></span>
+                  <p id="result-explanation">—</p>
+                </div>
+              </article>
+
+              <!-- What to do bar -->
+              <div class="result-action-bar is-safe" id="result-recommendation-box">
+                <span class="rab-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z" />
+                  </svg>
+                </span>
+                <div class="rab-copy">
+                  <strong>What to do:</strong>
+                  <p id="result-recommendation">—</p>
+                </div>
+              </div>
+
+              <!-- Two-Column Voice Check & Scam Check -->
+              <div class="result-checks-grid">
+                <section class="result-check-card result-voice-card" id="result-voice-card" aria-labelledby="voice-check-heading">
+                  <div class="rcc-icon rcc-icon-voice" id="result-voice-icon" aria-hidden="true">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11z" />
+                    </svg>
+                  </div>
+                  <div class="rcc-body">
+                    <h2 class="rcc-title" id="voice-check-heading">Voice Check</h2>
+                    <p class="rcc-verdict" id="result-voice-label">—</p>
+                    <p class="rcc-sub tabular" id="result-voice-score">—</p>
+                  </div>
+                  <div class="rcc-note-box">
+                    <span class="rcc-info-icon" aria-hidden="true">i</span>
+                    <span>A likelihood, not proof.</span>
+                  </div>
+                </section>
+
+                <section class="result-check-card is-safe" id="result-scam-card" aria-labelledby="scam-check-heading">
+                  <div class="rcc-shield-icon" id="result-scam-icon" aria-hidden="true"></div>
+                  <div class="rcc-body">
+                    <h2 class="rcc-title" id="scam-check-heading">Scam Check</h2>
+                    <p class="rcc-verdict" id="result-scam-label">—</p>
+                    <p class="rcc-sub" id="result-scam-note">—</p>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Matched Scam Patterns Card -->
+              <section class="result-section-card" id="result-patterns-panel" aria-labelledby="matched-patterns-heading">
+                <div class="rsc-head">
+                  <span class="rsc-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M4 6h2v2H4V6zm4 0h12v2H8V6zM4 11h2v2H4v-2zm4 0h12v2H8v-2zM4 16h2v2H4v-2zm4 0h12v2H8v-2z" />
+                    </svg>
+                  </span>
+                  <h2 class="rsc-title" id="matched-patterns-heading">Matched Scam Patterns</h2>
+                </div>
+                <div class="table-wrap" id="result-patterns-table-wrap">
+                  <table class="result-patterns-table" id="result-patterns-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Category</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Matched Text</th>
+                      </tr>
+                    </thead>
+                    <tbody id="result-patterns-tbody"></tbody>
+                  </table>
+                </div>
+                <div class="result-patterns-empty" id="result-patterns-empty" hidden>
+                  No patterns matched
+                </div>
+              </section>
+
+              <!-- Transcript Card -->
+              <section class="result-section-card" id="result-transcript-panel" aria-labelledby="transcript-heading">
+                <div class="rsc-head rsc-head-split">
+                  <div class="rsc-head-left">
+                    <span class="rsc-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 2h9l5 5v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 10h8v2H8v-2zm0 4h8v2H8v-2zm0-8h5v2H8V8z" />
+                      </svg>
+                    </span>
+                    <h2 class="rsc-title" id="transcript-heading">Transcript (<span id="result-language">English</span>)</h2>
+                  </div>
+                  <button type="button" class="btn-copy-sm" id="copy-transcript-btn">Copy Transcript</button>
+                </div>
+                <div class="result-transcript-body" id="result-transcript-text"></div>
+              </section>
+
+              <!-- Bottom Action Buttons -->
+              <div class="result-footer-actions">
+                <a href="#/upload" class="btn-analyze-pill" id="result-check-another-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Check another recording</span>
+                </a>
+                <a href="#/history" class="btn-history-pill" id="result-back-history-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span>My History</span>
+                </a>
+              </div>
+
+              <!-- Subtle utility controls tucked below main mockup buttons -->
+              <div class="result-utility-bar" id="result-utility-bar">
+                <label for="result-switch-select">Switch sample:</label>
+                <select id="result-switch-select" class="input input-sm result-switch-select" aria-label="Switch analyzed recording"></select>
+                <button type="button" class="btn-copy-sm" id="result-print-btn">Print report</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 3: My History -->
+          <section class="view-section history-sheet-view" id="view-history" data-view="history" aria-labelledby="history-heading" hidden>
+            <div class="history-header-row">
+              <div class="history-title-group">
+                <div class="upload-title-icon" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                    <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                    <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                    <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="upload-page-title" id="history-heading">My History</h1>
+                  <p class="upload-page-subtitle">View your past recordings and analysis results.</p>
+                </div>
+              </div>
+
+              <div class="history-user-pill">
+                <span class="hup-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.6-4.5-8-4.5z" />
+                  </svg>
+                </span>
+                <label class="sr-only" for="history-user-select">Select user</label>
+                <select id="history-user-select" class="hup-select" aria-label="Select user"></select>
+                <svg class="hup-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- KPI Summary Card + Segmented Risk Bar -->
+            <div class="history-summary-card" id="history-summary-card">
+              <div class="hsc-metrics" id="history-summary-line">
+                <div class="hsc-stat">
+                  <span class="hsc-icon hsc-icon-total" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+                    </svg>
+                  </span>
+                  <div class="hsc-copy">
+                    <span class="hsc-label">Total Recordings</span>
+                    <strong class="hsc-value tabular" id="history-kpi-total">0</strong>
+                  </div>
+                </div>
+                <span class="hsc-divider" aria-hidden="true"></span>
+                <div class="hsc-stat">
+                  <span class="hsc-icon-svg" aria-hidden="true">
+                    <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+                      <defs>
+                        <linearGradient id="hk-safe" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#22c55e" />
+                          <stop offset="100%" stop-color="#15803d" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M32 6L11 14.5V31.5C11 45.5 20.1 56.8 32 60C43.9 56.8 53 45.5 53 31.5V14.5L32 6Z" fill="url(#hk-safe)" />
+                      <path d="M22.5 32.5L29 39L42 25" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <div class="hsc-copy">
+                    <span class="hsc-label">Safe</span>
+                    <strong class="hsc-value tabular text-safe" id="history-kpi-safe">0</strong>
+                  </div>
+                </div>
+                <span class="hsc-divider" aria-hidden="true"></span>
+                <div class="hsc-stat">
+                  <span class="hsc-icon-svg" aria-hidden="true">
+                    <svg width="50" height="48" viewBox="0 0 64 60" fill="none">
+                      <defs>
+                        <linearGradient id="hk-susp" x1="32" y1="4" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#fbbf24" />
+                          <stop offset="100%" stop-color="#d97706" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M27.6 8.2a5 5 0 0 1 8.8 0l22.4 40.5A5 5 0 0 1 54.4 56H9.6a5 5 0 0 1-4.4-7.3L27.6 8.2z" fill="url(#hk-susp)" />
+                      <path d="M32 21v16" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round" />
+                      <circle cx="32" cy="45" r="3.4" fill="#ffffff" />
+                    </svg>
+                  </span>
+                  <div class="hsc-copy">
+                    <span class="hsc-label">Suspicious</span>
+                    <strong class="hsc-value tabular text-suspicious" id="history-kpi-suspicious">0</strong>
+                  </div>
+                </div>
+                <span class="hsc-divider" aria-hidden="true"></span>
+                <div class="hsc-stat">
+                  <span class="hsc-icon-svg" aria-hidden="true">
+                    <svg width="50" height="48" viewBox="0 0 64 60" fill="none">
+                      <defs>
+                        <linearGradient id="hk-high" x1="32" y1="4" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#f87171" />
+                          <stop offset="100%" stop-color="#dc2626" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M27.6 8.2a5 5 0 0 1 8.8 0l22.4 40.5A5 5 0 0 1 54.4 56H9.6a5 5 0 0 1-4.4-7.3L27.6 8.2z" fill="url(#hk-high)" />
+                      <path d="M32 21v16" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round" />
+                      <circle cx="32" cy="45" r="3.4" fill="#ffffff" />
+                    </svg>
+                  </span>
+                  <div class="hsc-copy">
+                    <span class="hsc-label">High Risk</span>
+                    <strong class="hsc-value tabular text-high" id="history-kpi-high">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hsc-risk-bar" id="history-risk-bar" role="img" aria-label="Risk level distribution">
+                <span class="hrb-seg hrb-safe" id="history-bar-safe"></span>
+                <span class="hrb-seg hrb-suspicious" id="history-bar-suspicious"></span>
+                <span class="hrb-seg hrb-high" id="history-bar-high"></span>
+              </div>
+            </div>
+
+            <!-- Filter & Sort Bar -->
+            <div class="history-controls-bar" id="history-controls-bar">
+              <div class="hcb-search">
+                <svg class="hcb-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+                </svg>
+                <label class="sr-only" for="history-search-input">Search by file name</label>
+                <input type="search" id="history-search-input" class="hcb-search-input" placeholder="Search by file name..." autocomplete="off" />
+              </div>
+
+              <div class="hcb-filter-group" role="group" aria-label="Filter by risk level">
+                <span class="hcb-label">Filter by Risk Level:</span>
+                <div class="hcb-pills" id="history-filter-pills">
+                  <button type="button" class="hfilter-pill is-active" data-risk-filter="">All</button>
+                  <button type="button" class="hfilter-pill is-safe" data-risk-filter="Safe">Safe</button>
+                  <button type="button" class="hfilter-pill is-suspicious" data-risk-filter="Suspicious">Suspicious</button>
+                  <button type="button" class="hfilter-pill is-high" data-risk-filter="High Risk">High Risk</button>
+                </div>
+              </div>
+
+              <div class="hcb-sort-group">
+                <label class="hcb-label" for="history-sort-select">Sort by:</label>
+                <div class="hcb-sort-select-wrap">
+                  <select id="history-sort-select" class="hcb-sort-select">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="highest-risk">Highest Risk</option>
+                    <option value="lowest-risk">Lowest Risk</option>
+                    <option value="name-asc">File Name A–Z</option>
+                  </select>
+                  <svg class="hcb-sort-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div id="history-loading" class="history-loading-box" hidden>
+              <div class="skeleton skeleton-row"></div>
+              <div class="skeleton skeleton-row"></div>
+              <div class="skeleton skeleton-row"></div>
+            </div>
+
+            <!-- Chronological Timeline List -->
+            <div class="history-timeline-wrap" id="history-timeline-wrap">
+              <div class="history-timeline" id="history-timeline"></div>
+
+              <div class="history-load-more-wrap" id="history-load-more-wrap" hidden>
+                <button type="button" class="btn-analyze-pill history-load-more-btn" id="history-load-more-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M6 13l6 6 6-6" />
+                  </svg>
+                  <span id="history-load-more-label">Load More</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="panel state-box state-compact" id="history-empty-state" hidden>
+              <h2 class="state-title" id="history-empty-title">No recordings yet</h2>
+              <p class="state-text" id="history-empty-text">
+                This user has not uploaded any voice recordings for analysis yet.
+              </p>
+              <div class="state-actions">
+                <button type="button" class="btn btn-secondary" id="history-reset-filters-btn" hidden>
+                  Clear filters
+                </button>
+                <button type="button" class="btn btn-primary" id="history-empty-upload-btn">
+                  Upload first recording
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 4: Admin Dashboard -->
+          <section class="view-section dashboard-sheet-view" id="view-dashboard" data-view="dashboard" aria-labelledby="dashboard-heading" hidden>
+            <div class="dashboard-header-row">
+              <div class="dashboard-title-group">
+                <div class="upload-title-icon" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                    <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                    <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                    <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="upload-page-title" id="dashboard-heading">Dashboard</h1>
+                  <p class="upload-page-subtitle">Security control room: monitor and manage voice analysis activity.</p>
+                </div>
+              </div>
+
+              <div class="dashboard-header-actions">
+                <span class="dash-updated-meta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="dashboard-last-updated">Last Updated: —</span>
+                </span>
+                <button type="button" class="btn-analyze-pill dash-refresh-btn" id="dashboard-refresh-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="dashboard-loading" class="dash-kpi-grid" hidden>
+              <div class="panel skeleton skeleton-kpi"></div>
+              <div class="panel skeleton skeleton-kpi"></div>
+              <div class="panel skeleton skeleton-kpi"></div>
+              <div class="panel skeleton skeleton-kpi"></div>
+            </div>
+
+            <div id="dashboard-content" class="dashboard-stack">
+              <!-- Row 1: 4 Pastel KPI Cards -->
+              <div class="dash-kpi-grid" id="dashboard-kpi-grid">
+                <article class="dash-kpi-card dash-kpi-blue" id="kpi-total-card">
+                  <span class="dkpi-icon dkpi-icon-blue" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="4" y="11" width="4" height="9" rx="1.4" />
+                      <rect x="10" y="5" width="4" height="15" rx="1.4" />
+                      <rect x="16" y="9" width="4" height="11" rx="1.4" />
+                    </svg>
+                  </span>
+                  <div class="dkpi-body">
+                    <span class="dkpi-label">Total Analyses</span>
+                    <div class="dkpi-value-row">
+                      <strong class="dkpi-value tabular" id="kpi-total-value">0</strong>
+                      <span class="dkpi-trend" id="kpi-total-trend"></span>
+                    </div>
+                    <span class="dkpi-note" id="kpi-total-note">100% of activity</span>
+                  </div>
+                </article>
+
+                <article class="dash-kpi-card dash-kpi-mint" id="kpi-high-risk-card">
+                  <span class="dkpi-icon-raw" aria-hidden="true">
+                    <svg width="56" height="54" viewBox="0 0 64 60" fill="none">
+                      <defs>
+                        <linearGradient id="dk-hi" x1="32" y1="4" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#f87171" />
+                          <stop offset="100%" stop-color="#dc2626" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M27.6 8.2a5 5 0 0 1 8.8 0l22.4 40.5A5 5 0 0 1 54.4 56H9.6a5 5 0 0 1-4.4-7.3L27.6 8.2z" fill="url(#dk-hi)" />
+                      <path d="M32 21v16" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" />
+                      <circle cx="32" cy="45" r="3.4" fill="#ffffff" />
+                    </svg>
+                  </span>
+                  <div class="dkpi-body">
+                    <span class="dkpi-label">High Risk</span>
+                    <strong class="dkpi-value tabular" id="kpi-high-risk-value">0</strong>
+                    <span class="dkpi-note" id="kpi-high-risk-note">0% of total</span>
+                  </div>
+                </article>
+
+                <article class="dash-kpi-card dash-kpi-violet" id="kpi-synthetic-card">
+                  <span class="dkpi-icon dkpi-icon-violet" aria-hidden="true">
+                    <svg width="32" height="28" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                      <line x1="4" y1="12" x2="4" y2="16" />
+                      <line x1="9.5" y1="8" x2="9.5" y2="20" />
+                      <line x1="15" y1="4" x2="15" y2="24" />
+                      <line x1="20.5" y1="9" x2="20.5" y2="19" />
+                      <line x1="26" y1="5" x2="26" y2="23" />
+                      <line x1="31.5" y1="11" x2="31.5" y2="17" />
+                    </svg>
+                  </span>
+                  <div class="dkpi-body">
+                    <span class="dkpi-label">Likely Synthetic Voices</span>
+                    <strong class="dkpi-value tabular" id="kpi-synthetic-value">0</strong>
+                    <span class="dkpi-note" id="kpi-synthetic-note">0% of total</span>
+                  </div>
+                </article>
+
+                <article class="dash-kpi-card dash-kpi-amber" id="kpi-scams-card">
+                  <span class="dkpi-icon dkpi-icon-amber" aria-hidden="true">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2a4 4 0 0 0-4 4v1H6.5a1 1 0 0 0 0 2h11a1 1 0 1 0 0-2H16V6a4 4 0 0 0-4-4zm-4.5 9a3.5 3.5 0 0 0 0 7h.7a4.9 4.9 0 0 0 7.6 0h.7a3.5 3.5 0 0 0 0-7h-9zm2.2 2.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zm4.6 0a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z" />
+                    </svg>
+                  </span>
+                  <div class="dkpi-body">
+                    <span class="dkpi-label">Likely Scams</span>
+                    <strong class="dkpi-value tabular" id="kpi-scams-value">0</strong>
+                    <span class="dkpi-note" id="kpi-scams-note">0% of total</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 2: Two Donut Charts (Risk Levels + Voice Results) -->
+              <div class="dash-row-2 dashboard-donuts-row">
+                <section class="dash-card dash-donut-card dash-donut-risk" id="chart-risk-levels-panel" aria-labelledby="chart-risk-heading">
+                  <div class="dash-card-head">
+                    <span class="dch-icon dch-icon-indigo" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L4 5v6.1C4 16.5 7.4 21.4 12 22.8c4.6-1.4 8-6.3 8-11.7V5l-8-3zm-1 13.7L7.5 12.2l1.4-1.4 2.1 2.1 4.5-4.5 1.4 1.4-5.9 5.9z" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="chart-risk-heading">Risk Levels</h2>
+                  </div>
+                  <div class="dash-donut-layout" id="chart-risk-levels">
+                    <div class="dash-donut-ring" id="risk-donut-ring" role="img" aria-label="Risk level distribution donut chart">
+                      <div class="dash-donut-hole">
+                        <strong class="dash-donut-total tabular" id="risk-donut-total">0</strong>
+                        <span class="dash-donut-caption">Total</span>
+                      </div>
+                    </div>
+                    <ul class="dash-donut-legend" id="risk-donut-legend"></ul>
+                  </div>
+                </section>
+
+                <section class="dash-card dash-donut-card dash-donut-voice" id="chart-voice-results-panel" aria-labelledby="chart-voice-heading">
+                  <div class="dash-voice-bg-art" aria-hidden="true">
+                    <svg viewBox="0 0 220 120" fill="none">
+                      <g stroke="#818cf8" stroke-width="3" stroke-linecap="round" opacity="0.34">
+                        <line x1="12" y1="62" x2="12" y2="74" />
+                        <line x1="22" y1="50" x2="22" y2="86" />
+                        <line x1="32" y1="42" x2="32" y2="94" />
+                        <line x1="42" y1="54" x2="42" y2="82" />
+                        <line x1="52" y1="40" x2="52" y2="96" />
+                        <line x1="62" y1="48" x2="62" y2="88" />
+                        <line x1="72" y1="56" x2="72" y2="80" />
+                        <line x1="82" y1="36" x2="82" y2="100" />
+                        <line x1="92" y1="50" x2="92" y2="86" />
+                        <line x1="102" y1="58" x2="102" y2="78" />
+                        <line x1="176" y1="54" x2="176" y2="82" />
+                        <line x1="186" y1="46" x2="186" y2="90" />
+                        <line x1="196" y1="58" x2="196" y2="78" />
+                        <line x1="206" y1="62" x2="206" y2="74" />
+                      </g>
+                      <rect x="122" y="16" width="32" height="52" rx="16" fill="#6366f1" fill-opacity="0.32" />
+                      <path d="M112 52a26 26 0 0 0 52 0" stroke="#6366f1" stroke-width="5" stroke-linecap="round" opacity="0.36" />
+                      <line x1="138" y1="78" x2="138" y2="96" stroke="#6366f1" stroke-width="5" stroke-linecap="round" opacity="0.36" />
+                      <line x1="124" y1="97" x2="152" y2="97" stroke="#6366f1" stroke-width="5" stroke-linecap="round" opacity="0.36" />
+                    </svg>
+                  </div>
+                  <div class="dash-card-head">
+                    <span class="dch-icon dch-icon-bare" aria-hidden="true">
+                      <svg width="24" height="22" viewBox="0 0 28 24" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="3" y1="10" x2="3" y2="14" />
+                        <line x1="8" y1="6" x2="8" y2="18" />
+                        <line x1="13" y1="3" x2="13" y2="21" />
+                        <line x1="18" y1="7" x2="18" y2="17" />
+                        <line x1="23" y1="9" x2="23" y2="15" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="chart-voice-heading">Voice Results</h2>
+                  </div>
+                  <div class="dash-donut-layout" id="chart-voice-results">
+                    <div class="dash-donut-ring" id="voice-donut-ring" role="img" aria-label="Voice check results donut chart">
+                      <div class="dash-donut-hole">
+                        <strong class="dash-donut-total tabular" id="voice-donut-total">0</strong>
+                        <span class="dash-donut-caption">Total</span>
+                      </div>
+                    </div>
+                    <ul class="dash-donut-legend" id="voice-donut-legend"></ul>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Row 3: Monthly Activity Column Chart -->
+              <section class="dash-card" id="chart-monthly-panel" aria-labelledby="chart-monthly-heading">
+                <div class="dash-card-head dash-card-head-split">
+                  <div class="dash-head-left">
+                    <span class="dch-icon dch-icon-indigo" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 10h18" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="chart-monthly-heading">Monthly Activity</h2>
+                  </div>
+                  <div class="chart-legend-inline" aria-label="Chart legend">
+                    <span class="legend-item"><span class="dash-dot dot-normal" aria-hidden="true"></span>Normal</span>
+                    <span class="legend-item"><span class="dash-dot dot-high-bar" aria-hidden="true"></span>High Risk</span>
+                  </div>
+                </div>
+                <div class="dash-column-wrap" id="chart-monthly-activity" role="img" aria-label="Monthly analysis activity bar chart"></div>
+              </section>
+
+              <!-- Row 4: Top Scam Categories + Uploads by Source App -->
+              <div class="dash-row-2">
+                <section class="dash-card" id="chart-scam-categories-panel" aria-labelledby="chart-categories-heading">
+                  <div class="dash-card-head">
+                    <span class="dch-icon-bare" aria-hidden="true">
+                      <svg width="22" height="21" viewBox="0 0 24 22" fill="none">
+                        <path d="M10.2 2.4a2.1 2.1 0 0 1 3.6 0l8.6 15.6A2.1 2.1 0 0 1 20.6 21H3.4a2.1 2.1 0 0 1-1.8-3l8.6-15.6z" fill="#ef4444" />
+                        <path d="M12 8v5.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                        <circle cx="12" cy="17" r="1.4" fill="#ffffff" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="chart-categories-heading">Top Scam Categories</h2>
+                  </div>
+                  <div class="dash-hbar-list" id="chart-scam-categories" role="list" aria-label="Top scam categories horizontal bar chart"></div>
+                </section>
+
+                <section class="dash-card" id="chart-source-apps-panel" aria-labelledby="chart-sources-heading">
+                  <div class="dash-card-head">
+                    <span class="dch-icon-bare" aria-hidden="true">
+                      <svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="12" rx="2" fill="#e0e7ff" />
+                        <path d="M8 19h8M12 15v4" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="chart-sources-heading">Uploads by Source App</h2>
+                  </div>
+                  <div class="dash-hbar-list" id="chart-source-apps" role="list" aria-label="Uploads by source app horizontal bar chart"></div>
+                </section>
+              </div>
+
+              <!-- Row 5: Two Action Tables Side-by-Side -->
+              <div class="dash-row-2">
+                <section class="dash-card dash-table-card" id="dashboard-risk-users-panel" aria-labelledby="top-risk-users-heading">
+                  <div class="dash-card-head">
+                    <span class="dch-icon-bare" aria-hidden="true">
+                      <svg width="22" height="20" viewBox="0 0 24 24" fill="#3730a3">
+                        <path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm0 2c-3.1 0-6 1.5-6 3.8V19h12v-2.2C14 14.5 11.1 13 8 13zm8 .2c-.6 0-1.2.1-1.8.2 1.1.9 1.8 2 1.8 3.4V19h6v-2c0-2.1-2.8-3.8-6-3.8z" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="top-risk-users-heading">Users with the Most High Risk Results</h2>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="dash-mini-table" id="dashboard-top-risk-users-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Name</th>
+                          <th scope="col" class="text-center">Total Uploads</th>
+                          <th scope="col" class="text-center">High Risk</th>
+                          <th scope="col" class="text-center">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashboard-top-risk-users-tbody"></tbody>
+                    </table>
+                  </div>
+                  <div class="inline-empty" id="dashboard-top-risk-empty" hidden>
+                    No High Risk recordings have been recorded yet.
+                  </div>
+                </section>
+
+                <section class="dash-card dash-table-card" id="dashboard-recent-high-panel" aria-labelledby="recent-high-heading">
+                  <div class="dash-card-head">
+                    <span class="dch-icon-bare" aria-hidden="true">
+                      <svg width="22" height="21" viewBox="0 0 24 22" fill="none">
+                        <path d="M10.2 2.4a2.1 2.1 0 0 1 3.6 0l8.6 15.6A2.1 2.1 0 0 1 20.6 21H3.4a2.1 2.1 0 0 1-1.8-3l8.6-15.6z" fill="#ef4444" />
+                        <path d="M12 8v5.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+                        <circle cx="12" cy="17" r="1.4" fill="#ffffff" />
+                      </svg>
+                    </span>
+                    <h2 class="dash-card-title" id="recent-high-heading">Recent High Risk Recordings</h2>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="dash-mini-table" id="dashboard-recent-high-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">File Name</th>
+                          <th scope="col">User</th>
+                          <th scope="col">Date</th>
+                          <th scope="col" class="text-center">Risk Score</th>
+                          <th scope="col" class="text-center">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashboard-recent-high-tbody"></tbody>
+                    </table>
+                  </div>
+                  <div class="inline-empty" id="dashboard-recent-high-empty" hidden>
+                    No High Risk recordings found.
+                  </div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 5: Search -->
+          <section class="view-section search-sheet-view" id="view-search" data-view="search" aria-labelledby="search-heading" hidden>
+            <!-- Header Row -->
+            <div class="dashboard-header-row">
+              <div class="dashboard-title-group">
+                <div class="upload-title-icon" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                    <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                    <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                    <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="upload-page-title" id="search-heading">Search</h1>
+                  <p class="upload-page-subtitle">Find analyses by risk, voice, scam type and date.</p>
+                </div>
+              </div>
+
+              <div class="dashboard-header-actions">
+                <span class="dash-updated-meta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="search-last-updated">Last Updated: —</span>
+                </span>
+                <button type="button" class="btn-analyze-pill dash-refresh-btn" id="search-refresh-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Card -->
+            <form id="search-filter-form" class="search-filter-card" novalidate>
+              <!-- Row 1: Risk Level | Voice Result | Scam Category -->
+              <div class="sf-row-top">
+                <div class="sf-group">
+                  <span class="sf-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2L4 5.4v5.8c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.4L12 2zm-1 14.3L7.2 12.5l1.4-1.4 2.4 2.4 4.8-4.8 1.4 1.4L11 16.3z" />
+                    </svg>
+                    <span>Risk Level</span>
+                  </span>
+                  <input type="hidden" id="search-risk-filter" value="" />
+                  <div class="sf-risk-pills" id="search-risk-pills" role="group" aria-label="Filter by risk level">
+                    <button type="button" class="sf-pill is-active" data-risk="" aria-pressed="true">All</button>
+                    <button type="button" class="sf-pill sf-pill-safe" data-risk="Safe" aria-pressed="false">
+                      <span class="sf-dot sf-dot-safe" aria-hidden="true"></span>
+                      <span>Safe</span>
+                    </button>
+                    <button type="button" class="sf-pill sf-pill-suspicious" data-risk="Suspicious" aria-pressed="false">
+                      <span class="sf-dot sf-dot-suspicious" aria-hidden="true"></span>
+                      <span>Suspicious</span>
+                    </button>
+                    <button type="button" class="sf-pill sf-pill-high" data-risk="High Risk" aria-pressed="false">
+                      <span class="sf-dot sf-dot-high" aria-hidden="true"></span>
+                      <span>High Risk</span>
+                    </button>
+                  </div>
+                </div>
+
+                <span class="sf-vdivider" aria-hidden="true"></span>
+
+                <div class="sf-group">
+                  <label for="search-voice-filter" class="sf-label">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                      <line x1="3" y1="10" x2="3" y2="14" />
+                      <line x1="7.5" y1="6" x2="7.5" y2="18" />
+                      <line x1="12" y1="3" x2="12" y2="21" />
+                      <line x1="16.5" y1="7" x2="16.5" y2="17" />
+                      <line x1="21" y1="10" x2="21" y2="14" />
+                    </svg>
+                    <span>Voice Result</span>
+                  </label>
+                  <select id="search-voice-filter" class="sf-control sf-select">
+                    <option value="">All</option>
+                    <option value="Likely genuine">Likely Genuine</option>
+                    <option value="Uncertain">Uncertain</option>
+                    <option value="Likely synthetic">Likely Synthetic</option>
+                  </select>
+                </div>
+
+                <span class="sf-vdivider" aria-hidden="true"></span>
+
+                <div class="sf-group">
+                  <label for="search-category-filter" class="sf-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .53.21 1.04.59 1.41l9 9a2 2 0 0 0 2.83 0l7-7a2 2 0 0 0 0-2.82zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z" />
+                    </svg>
+                    <span>Scam Category</span>
+                  </label>
+                  <select id="search-category-filter" class="sf-control sf-select">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 2: Date From | Date To | Actions -->
+              <div class="sf-row-bottom">
+                <div class="sf-group">
+                  <label for="search-date-from" class="sf-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 10h18" />
+                    </svg>
+                    <span>Date From</span>
+                  </label>
+                  <input type="date" id="search-date-from" class="sf-control sf-date" />
+                </div>
+
+                <span class="sf-vdivider sf-vdivider-sm" aria-hidden="true"></span>
+
+                <div class="sf-group">
+                  <label for="search-date-to" class="sf-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 10h18" />
+                    </svg>
+                    <span>Date To</span>
+                  </label>
+                  <input type="date" id="search-date-to" class="sf-control sf-date" />
+                </div>
+
+                <span class="sf-vdivider sf-vdivider-lg" aria-hidden="true"></span>
+
+                <div class="sf-actions">
+                  <button type="submit" class="btn-analyze-pill sf-btn-search" id="search-apply-btn">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="M20 20l-3.5-3.5" />
+                    </svg>
+                    <span>Search</span>
+                  </button>
+                  <button type="button" class="sf-btn-clear" id="search-reset-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8" />
+                      <path d="M21 3v5h-5" />
+                      <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16" />
+                      <path d="M3 21v-5h5" />
+                    </svg>
+                    <span>Clear filters</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="alert alert-error sf-error-alert" id="search-error-box" role="alert" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 8v4M12 16h.01" />
+                </svg>
+                <div class="alert-body">
+                  <p id="search-error-message"></p>
+                </div>
+              </div>
+            </form>
+
+            <!-- Active Filters Strip -->
+            <div class="search-active-bar" id="search-active-bar">
+              <div class="sab-left">
+                <span class="sab-label">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z" />
+                  </svg>
+                  <span>Active Filters:</span>
+                </span>
+                <div class="sab-chips" id="search-active-chips"></div>
+              </div>
+              <span class="sab-count tabular" id="search-count-label">0 Results</span>
+            </div>
+
+            <!-- Results Table Card -->
+            <div class="search-results-card" id="search-results-card">
+              <div class="table-wrap" id="search-table-wrap">
+                <table class="search-results-table" id="search-results-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        <span class="sth-inner">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5z" />
+                          </svg>
+                          <span>File Name</span>
+                        </span>
+                      </th>
+                      <th scope="col">
+                        <span class="sth-inner">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z" />
+                          </svg>
+                          <span>User</span>
+                        </span>
+                      </th>
+                      <th scope="col">
+                        <span class="sth-inner">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16" rx="2" />
+                            <path d="M16 3v4M8 3v4M3 10h18" />
+                          </svg>
+                          <span>Date</span>
+                        </span>
+                      </th>
+                      <th scope="col" class="text-center">
+                        <span class="sth-inner sth-center">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L4 5.4v5.8c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.4L12 2zm1 10h-2V7h2v5zm0 4h-2v-2h2v2z" />
+                          </svg>
+                          <span>Risk Level</span>
+                        </span>
+                      </th>
+                      <th scope="col" class="text-center">
+                        <span class="sth-inner sth-center">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <rect x="3" y="12" width="4" height="9" rx="1" />
+                            <rect x="10" y="7" width="4" height="14" rx="1" />
+                            <rect x="17" y="3" width="4" height="18" rx="1" />
+                          </svg>
+                          <span>Risk Score</span>
+                        </span>
+                      </th>
+                      <th scope="col">
+                        <span class="sth-inner">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                            <line x1="3" y1="10" x2="3" y2="14" />
+                            <line x1="7.5" y1="6" x2="7.5" y2="18" />
+                            <line x1="12" y1="3" x2="12" y2="21" />
+                            <line x1="16.5" y1="7" x2="16.5" y2="17" />
+                            <line x1="21" y1="10" x2="21" y2="14" />
+                          </svg>
+                          <span>Voice Result</span>
+                        </span>
+                      </th>
+                      <th scope="col">
+                        <span class="sth-inner">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .53.21 1.04.59 1.41l9 9a2 2 0 0 0 2.83 0l7-7a2 2 0 0 0 0-2.82zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z" />
+                          </svg>
+                          <span>Scam Category</span>
+                        </span>
+                      </th>
+                      <th scope="col" class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="search-results-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Live Inline Loading State -->
+              <div class="search-inline-state" id="search-loading-state" hidden>
+                <div class="search-dot-spinner" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <strong class="sis-title">Searching…</strong>
+                <p class="sis-text">Please wait while we find matching results.</p>
+              </div>
+
+              <!-- Live Inline Empty State -->
+              <div class="search-inline-state" id="search-empty-state" hidden>
+                <span class="sis-circle-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
+                </span>
+                <strong class="sis-title">No matching results</strong>
+                <p class="sis-text">Try adjusting your filters or widening your date range.</p>
+                <button type="button" class="sf-btn-clear" id="search-empty-reset-btn">Clear filters</button>
+              </div>
+            </div>
+
+            <!-- Footer Bar: Sort By + Pagination -->
+            <div class="search-footer-bar" id="search-footer-bar">
+              <div class="sfb-sort-wrap">
+                <label for="search-sort-select" class="sfb-sort-label">Sort by:</label>
+                <select id="search-sort-select" class="sfb-sort-select">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="risk_desc">Highest Risk Score</option>
+                  <option value="risk_asc">Lowest Risk Score</option>
+                  <option value="name_asc">File Name (A–Z)</option>
+                </select>
+              </div>
+
+              <nav class="search-pagination" id="search-pagination" aria-label="Search results pagination"></nav>
+            </div>
+
+            <!-- Bottom 3 Status Overview Cards (matching mockup, live state highlighted) -->
+            <div class="search-state-grid" id="search-state-strip" aria-label="Search status overview">
+              <div class="search-state-card" id="search-card-loading">
+                <div class="search-dot-spinner" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <strong class="ssc-title">Searching...</strong>
+                <span class="ssc-text">Please wait while we find matching results.</span>
+              </div>
+
+              <div class="search-state-card" id="search-card-empty">
+                <span class="sis-circle-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
+                </span>
+                <strong class="ssc-title">No matching results</strong>
+                <span class="ssc-text">Try adjusting your filters.</span>
+              </div>
+
+              <div class="search-state-card search-state-card-error" id="search-card-error">
+                <span class="ssc-error-triangle" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 24 22" fill="currentColor">
+                    <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+                  </svg>
+                </span>
+                <div class="ssc-error-body">
+                  <strong class="ssc-error-title">Error Occurred</strong>
+                  <span class="ssc-text" id="search-card-error-text">Something went wrong. Please try again.</span>
+                  <button type="button" class="btn-analyze-pill ssc-retry-btn" id="search-retry-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <path d="M21 3v6h-6" />
+                    </svg>
+                    <span>Try Again</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Screen 6: Scam Patterns -->
+          <section class="view-section patterns-sheet-view" id="view-patterns" data-view="patterns" aria-labelledby="patterns-heading" hidden>
+            <!-- Header Row -->
+            <div class="dashboard-header-row">
+              <div class="dashboard-title-group">
+                <div class="upload-title-icon" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                    <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                    <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                    <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="upload-page-title" id="patterns-heading">Scam Patterns</h1>
+                  <p class="upload-page-subtitle">Phrases the system looks for in recordings.</p>
+                </div>
+              </div>
+
+              <div class="dashboard-header-actions">
+                <span class="dash-updated-meta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="patterns-last-updated">Last Updated: —</span>
+                </span>
+                <button type="button" class="btn-analyze-pill dash-refresh-btn" id="patterns-refresh-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+                <button type="button" class="btn-analyze-pill pat-add-btn" id="pattern-add-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Add Pattern</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 1: 3 Pastel KPI Cards -->
+            <div class="pat-kpi-grid" id="patterns-kpi-grid">
+              <article class="dash-kpi-card dash-kpi-blue" id="patterns-kpi-total-card">
+                <span class="dkpi-icon pat-icon-shield" aria-hidden="true">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L4 5.4v5.8c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.4L12 2zm-1 14.3L7.2 12.5l1.4-1.4 2.4 2.4 4.8-4.8 1.4 1.4L11 16.3z" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">Total Patterns</span>
+                  <strong class="dkpi-value tabular" id="patterns-kpi-total">0</strong>
+                </div>
+              </article>
+
+              <article class="dash-kpi-card dash-kpi-amber" id="patterns-kpi-medium-card">
+                <span class="pat-icon-triangle is-medium" aria-hidden="true">
+                  <svg width="56" height="50" viewBox="0 0 24 22" fill="currentColor">
+                    <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">Medium Severity</span>
+                  <strong class="dkpi-value tabular" id="patterns-kpi-medium">0</strong>
+                </div>
+              </article>
+
+              <article class="dash-kpi-card pat-kpi-rose" id="patterns-kpi-high-card">
+                <span class="pat-icon-triangle is-high" aria-hidden="true">
+                  <svg width="56" height="50" viewBox="0 0 24 22" fill="currentColor">
+                    <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">High Severity</span>
+                  <strong class="dkpi-value tabular" id="patterns-kpi-high">0</strong>
+                </div>
+              </article>
+            </div>
+
+            <!-- Row 2: Filter Toolbar Strip -->
+            <div class="pat-filter-bar">
+              <div class="pat-search-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <label for="patterns-search-input" class="sr-only">Search by name or keyword</label>
+                <input
+                  type="search"
+                  id="patterns-search-input"
+                  class="pat-search-input"
+                  placeholder="Search by name or keyword..."
+                />
+              </div>
+
+              <span class="pat-vdivider" aria-hidden="true"></span>
+
+              <div class="pat-select-group">
+                <label for="patterns-language-filter" class="pat-filter-label">Language</label>
+                <select id="patterns-language-filter" class="sf-control sf-select pat-select">
+                  <option value="">All Languages</option>
+                </select>
+              </div>
+
+              <div class="pat-select-group">
+                <label for="patterns-category-filter" class="pat-filter-label">Category</label>
+                <select id="patterns-category-filter" class="sf-control sf-select pat-select">
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+
+              <div class="pat-severity-wrap">
+                <span class="pat-filter-label">Severity:</span>
+                <div class="pat-severity-pills" id="patterns-severity-pills" role="group" aria-label="Filter by severity">
+                  <button type="button" class="pat-sev-btn is-active" data-severity="" aria-pressed="true">All</button>
+                  <button type="button" class="pat-sev-btn is-low" data-severity="low" aria-pressed="false">Low</button>
+                  <button type="button" class="pat-sev-btn is-medium" data-severity="medium" aria-pressed="false">Medium</button>
+                  <button type="button" class="pat-sev-btn is-high" data-severity="high" aria-pressed="false">High</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hidden count aria-live helper -->
+            <span class="sr-only" id="patterns-count-label" aria-live="polite"></span>
+
+            <!-- Row 3: 2-Column Pattern Cards Grid -->
+            <div class="pat-cards-grid" id="patterns-grid"></div>
+
+            <!-- Empty State Card -->
+            <div class="pat-empty-card" id="patterns-empty-state" hidden>
+              <span class="sis-circle-icon pat-empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+              </span>
+              <h2 class="pat-empty-title">No patterns found</h2>
+              <p class="pat-empty-text">Try changing your filters or add a new pattern.</p>
+              <div class="pat-empty-actions">
+                <button type="button" class="sf-btn-clear" id="patterns-empty-reset-btn">Clear Filters</button>
+                <button type="button" class="btn-analyze-pill pat-add-btn" id="patterns-empty-add-btn">Add Pattern</button>
+              </div>
+            </div>
+
+            <!-- Row 4: Centered Pagination -->
+            <nav class="search-pagination pat-pagination" id="patterns-pagination" aria-label="Scam patterns pagination"></nav>
+          </section>
+
+          <!-- Screen 7: Users -->
+          <section class="view-section users-sheet-view" id="view-users" data-view="users" aria-labelledby="users-heading" hidden>
+            <!-- Header Row -->
+            <div class="dashboard-header-row">
+              <div class="dashboard-title-group">
+                <div class="upload-title-icon" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 46 42" fill="none">
+                    <line x1="5" y1="18" x2="5" y2="24" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="11" y1="12" x2="11" y2="30" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="6" x2="17" y2="36" stroke="#172554" stroke-width="3" stroke-linecap="round" />
+                    <line x1="23" y1="13" x2="23" y2="29" stroke="#1e2458" stroke-width="3" stroke-linecap="round" />
+                    <line x1="29" y1="8" x2="29" y2="34" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                    <line x1="35" y1="15" x2="35" y2="27" stroke="#3b4bd8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="41" y1="19" x2="41" y2="23" stroke="#6366f1" stroke-width="3" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 class="upload-page-title" id="users-heading">Users</h1>
+                  <p class="upload-page-subtitle">Everyone who has submitted recordings.</p>
+                </div>
+              </div>
+
+              <div class="dashboard-header-actions">
+                <span class="dash-updated-meta">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span id="users-last-updated">Last Updated: —</span>
+                </span>
+                <button type="button" class="btn-analyze-pill dash-refresh-btn" id="users-refresh-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+                <button type="button" class="btn-analyze-pill pat-add-btn" id="users-open-add-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>Add user</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 1: 3 Pastel KPI Cards -->
+            <div class="pat-kpi-grid" id="users-kpi-grid">
+              <article class="dash-kpi-card dash-kpi-blue" id="users-kpi-total-card">
+                <span class="dkpi-icon pat-icon-shield" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.3.52-2.46 1.44-3.36A10.7 10.7 0 0 0 8 13zm8 0c-.6 0-1.26.07-1.93.19A5.2 5.2 0 0 1 16 17v2h8v-2c0-2.66-5.33-4-8-4z" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">Total Users</span>
+                  <strong class="dkpi-value tabular" id="users-kpi-total">0</strong>
+                </div>
+              </article>
+
+              <article class="dash-kpi-card dash-kpi-mint" id="users-kpi-new-card">
+                <span class="dkpi-icon users-icon-cal" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                    <path d="M8 14h2M14 14h2M8 17h2M14 17h2" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">New This Month</span>
+                  <strong class="dkpi-value tabular" id="users-kpi-new-month">0</strong>
+                </div>
+              </article>
+
+              <article class="dash-kpi-card pat-kpi-rose" id="users-kpi-high-card">
+                <span class="pat-icon-triangle is-high" aria-hidden="true">
+                  <svg width="56" height="50" viewBox="0 0 24 22" fill="currentColor">
+                    <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+                  </svg>
+                </span>
+                <div class="dkpi-body">
+                  <span class="dkpi-label">Users with High Risk</span>
+                  <strong class="dkpi-value tabular users-kpi-high-val" id="users-kpi-high-risk">0</strong>
+                </div>
+              </article>
+            </div>
+
+            <!-- Row 2: Search & Sort Strip -->
+            <div class="users-toolbar-strip">
+              <div class="pat-search-box users-search-box">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <label for="users-search-input" class="sr-only">Search users by name or email</label>
+                <input
+                  type="search"
+                  id="users-search-input"
+                  class="pat-search-input"
+                  placeholder="Search by name or email..."
+                />
+              </div>
+
+              <span class="pat-vdivider" aria-hidden="true"></span>
+
+              <div class="users-sort-group">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3" />
+                </svg>
+                <label for="users-sort-select" class="pat-filter-label">Sort by:</label>
+                <select id="users-sort-select" class="sf-control sf-select users-sort-select">
+                  <option value="name_asc">Name (A – Z)</option>
+                  <option value="name_desc">Name (Z – A)</option>
+                  <option value="newest">Newest Registered</option>
+                  <option value="uploads_desc">Most Uploads</option>
+                  <option value="high_risk_desc">Most High Risk</option>
+                </select>
+              </div>
+            </div>
+
+            <span class="sr-only" id="users-count-label" aria-live="polite"></span>
+
+            <!-- Row 3: Users Table Card -->
+            <div class="search-results-card users-table-card">
+              <div class="table-wrap" id="users-table-wrap">
+                <table class="search-results-table users-table" id="users-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="text-center">Avatar</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Registration Date</th>
+                      <th scope="col" class="text-center">Total Uploads</th>
+                      <th scope="col" class="text-center">High Risk</th>
+                      <th scope="col" class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Live Inline Loading State -->
+              <div class="search-inline-state" id="users-loading-state" hidden>
+                <div class="search-dot-spinner" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <strong class="sis-title">Loading…</strong>
+                <p class="sis-text">Fetching users data, please wait.</p>
+              </div>
+
+              <!-- Live Inline Empty State -->
+              <div class="search-inline-state" id="users-empty-state" hidden>
+                <span class="users-empty-glyph" aria-hidden="true">
+                  <svg width="42" height="34" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.3.52-2.46 1.44-3.36A10.7 10.7 0 0 0 8 13zm8 0c-.6 0-1.26.07-1.93.19A5.2 5.2 0 0 1 16 17v2h8v-2c0-2.66-5.33-4-8-4z" />
+                  </svg>
+                </span>
+                <strong class="sis-title">No users found</strong>
+                <p class="sis-text">Try adjusting your search or filters.</p>
+                <button type="button" class="sf-btn-clear" id="users-empty-reset-btn">Clear Search</button>
+              </div>
+            </div>
+
+            <!-- Row 4: Centered Pagination -->
+            <nav class="search-pagination pat-pagination" id="users-pagination" aria-label="Users pagination"></nav>
+
+            <!-- Row 5: Bottom 3 Status Overview Cards -->
+            <div class="search-state-grid" id="users-state-strip" aria-label="Users status overview">
+              <div class="search-state-card" id="users-card-loading">
+                <div class="search-dot-spinner" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <strong class="ssc-title">Loading...</strong>
+                <span class="ssc-text">Fetching users data, please wait.</span>
+              </div>
+
+              <div class="search-state-card" id="users-card-empty">
+                <span class="users-empty-glyph" aria-hidden="true">
+                  <svg width="46" height="36" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.3.52-2.46 1.44-3.36A10.7 10.7 0 0 0 8 13zm8 0c-.6 0-1.26.07-1.93.19A5.2 5.2 0 0 1 16 17v2h8v-2c0-2.66-5.33-4-8-4z" />
+                  </svg>
+                </span>
+                <strong class="ssc-title">No users found</strong>
+                <span class="ssc-text">Try adjusting your search or filters.</span>
+              </div>
+
+              <div class="search-state-card search-state-card-error" id="users-card-error">
+                <span class="ssc-error-triangle" aria-hidden="true">
+                  <svg width="46" height="42" viewBox="0 0 24 22" fill="currentColor">
+                    <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+                  </svg>
+                </span>
+                <div class="ssc-error-body">
+                  <strong class="ssc-error-title">Error Occurred</strong>
+                  <span class="ssc-text" id="users-card-error-text">Something went wrong. Please try again.</span>
+                  <button type="button" class="btn-analyze-pill ssc-retry-btn" id="users-retry-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <path d="M21 3v6h-6" />
+                    </svg>
+                    <span>Try Again</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Drawer Modal: Add / Edit Scam Pattern -->
+    <div class="modal-backdrop pat-drawer-backdrop" id="pattern-modal" role="dialog" aria-modal="true" aria-labelledby="pattern-modal-title" hidden>
+      <div class="pat-drawer-card">
+        <div class="pat-drawer-header">
+          <h2 class="pat-drawer-title" id="pattern-modal-title">Add Pattern</h2>
+          <button type="button" class="pat-drawer-close" id="pattern-modal-close-btn" aria-label="Close panel">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="pattern-form" class="pat-drawer-form" novalidate>
+          <input type="hidden" id="pattern-id-input" />
+          <input type="hidden" id="pattern-severity-select" value="medium" />
+          <input type="hidden" id="pattern-keywords-input" value="" />
+
+          <div class="pat-drawer-body">
+            <div class="pat-field">
+              <label for="pattern-name-input" class="pat-field-label">Name <span class="pat-req">*</span></label>
+              <input
+                type="text"
+                id="pattern-name-input"
+                class="sf-control"
+                placeholder="Enter pattern name"
+                required
+              />
+              <p class="pat-field-error" id="pattern-name-error" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                </svg>
+                <span>This field is required.</span>
+              </p>
+            </div>
+
+            <div class="pat-field">
+              <label for="pattern-category-input" class="pat-field-label">Category</label>
+              <input
+                type="text"
+                id="pattern-category-input"
+                class="sf-control"
+                list="pattern-category-suggestions"
+                placeholder="Select or type category"
+                required
+              />
+              <datalist id="pattern-category-suggestions">
+                <option value="Account Takeover"></option>
+                <option value="Bank Impersonation"></option>
+                <option value="Wire Transfer Fraud"></option>
+                <option value="Government Threat"></option>
+                <option value="Delivery Fee Scam"></option>
+                <option value="Tech Support Scam"></option>
+                <option value="Prize & Lottery Scam"></option>
+                <option value="Financial Fraud"></option>
+              </datalist>
+            </div>
+
+            <div class="pat-field">
+              <label for="pattern-keyword-entry" class="pat-field-label">Keywords <span class="pat-req">*</span></label>
+              <input
+                type="text"
+                id="pattern-keyword-entry"
+                class="sf-control"
+                placeholder="Add keyword and press Enter"
+              />
+              <div class="pat-kw-chips" id="pattern-keywords-chips" aria-label="Added keywords"></div>
+            </div>
+
+            <div class="pat-field">
+              <span class="pat-field-label">Severity</span>
+              <div class="pat-sev-picker" id="pattern-severity-pills" role="group" aria-label="Choose severity">
+                <button type="button" class="pat-pick-btn is-low" data-pick-sev="low" aria-pressed="false">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L4 5.4v5.8c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.4L12 2z"/></svg>
+                  <span>Low</span>
+                </button>
+                <button type="button" class="pat-pick-btn is-medium is-active" data-pick-sev="medium" aria-pressed="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L2.2 19.6a1.3 1.3 0 0 0 1.1 2h17.4a1.3 1.3 0 0 0 1.1-2L12 2.5z"/></svg>
+                  <span>Medium</span>
+                </button>
+                <button type="button" class="pat-pick-btn is-high" data-pick-sev="high" aria-pressed="false">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5L2.2 19.6a1.3 1.3 0 0 0 1.1 2h17.4a1.3 1.3 0 0 0 1.1-2L12 2.5zm1 14.5h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+                  <span>High</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pat-field">
+              <label for="pattern-language-input" class="pat-field-label">Language</label>
+              <select id="pattern-language-input" class="sf-control sf-select" required>
+                <option value="en">English (en)</option>
+                <option value="es">Spanish (es)</option>
+                <option value="fr">French (fr)</option>
+                <option value="de">German (de)</option>
+                <option value="ur">Urdu (ur)</option>
+                <option value="ar">Arabic (ar)</option>
+                <option value="hi">Hindi (hi)</option>
+                <option value="zh">Chinese (zh)</option>
+                <option value="pt">Portuguese (pt)</option>
+              </select>
+            </div>
+
+            <div class="alert alert-error sf-error-alert" id="pattern-form-error" role="alert" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <div class="alert-body"><p id="pattern-form-error-message"></p></div>
+            </div>
+          </div>
+
+          <div class="pat-drawer-footer">
+            <button type="submit" class="btn-analyze-pill pat-save-btn" id="pattern-save-btn">Save</button>
+            <button type="button" class="sf-btn-clear pat-cancel-btn" id="pattern-cancel-btn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Delete Confirmation -->
+    <div class="modal-backdrop" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message" hidden>
+      <div class="pat-confirm-card">
+        <button type="button" class="pat-drawer-close pat-confirm-close" id="confirm-close-btn" aria-label="Close dialog">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="pat-confirm-top">
+          <span class="ssc-error-triangle" aria-hidden="true">
+            <svg width="46" height="42" viewBox="0 0 24 22" fill="currentColor">
+              <path d="M12 1.2L1.5 19.6a1.4 1.4 0 0 0 1.2 2.1h18.6a1.4 1.4 0 0 0 1.2-2.1L12 1.2zm1.1 15.8h-2.2v-2.2h2.2V17zm0-4.2h-2.2V8.2h2.2v4.6z" />
+            </svg>
+          </span>
+          <div class="pat-confirm-copy">
+            <h2 class="pat-confirm-title" id="confirm-modal-title">Confirm Delete</h2>
+            <p class="pat-confirm-text" id="confirm-modal-message">
+              Are you sure you want to delete this scam pattern?
+            </p>
+          </div>
+        </div>
+
+        <div class="pat-confirm-actions">
+          <button type="button" class="btn-analyze-pill pat-save-btn" id="confirm-ok-btn">Delete</button>
+          <button type="button" class="sf-btn-clear pat-cancel-btn" id="confirm-cancel-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Modal: Add User -->
+    <div class="modal-backdrop pat-drawer-backdrop" id="add-user-modal" role="dialog" aria-modal="true" aria-labelledby="add-user-modal-title" hidden>
+      <div class="pat-drawer-card users-drawer-card">
+        <div class="pat-drawer-header">
+          <h2 class="pat-drawer-title users-drawer-title" id="add-user-modal-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-1.3.52-2.46 1.44-3.36A10.7 10.7 0 0 0 8 13zm8 0c-.6 0-1.26.07-1.93.19A5.2 5.2 0 0 1 16 17v2h8v-2c0-2.66-5.33-4-8-4z" />
+            </svg>
+            <span>Add user</span>
+          </h2>
+          <button type="button" class="pat-drawer-close" id="add-user-close-btn" aria-label="Close panel">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="add-user-form" class="pat-drawer-form" novalidate>
+          <div class="pat-drawer-body">
+            <div class="pat-field">
+              <label for="new-user-name" class="pat-field-label">Name <span class="pat-req">*</span></label>
+              <input
+                type="text"
+                id="new-user-name"
+                class="sf-control"
+                placeholder="Enter name"
+                required
+              />
+              <p class="pat-field-error" id="new-user-name-error" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                </svg>
+                <span id="new-user-name-error-text">Name is required</span>
+              </p>
+            </div>
+
+            <div class="pat-field">
+              <label for="new-user-email" class="pat-field-label">Email <span class="pat-req">*</span></label>
+              <input
+                type="email"
+                id="new-user-email"
+                class="sf-control"
+                placeholder="Enter email address"
+                required
+              />
+              <p class="pat-field-error" id="new-user-email-error" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
+                </svg>
+                <span id="new-user-email-error-text">Enter a valid email</span>
+              </p>
+            </div>
+
+            <div class="alert alert-error sf-error-alert" id="add-user-error" role="alert" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" />
+              </svg>
+              <div class="alert-body"><p id="add-user-error-message"></p></div>
+            </div>
+          </div>
+
+          <div class="users-drawer-footer">
+            <button type="submit" class="btn-analyze-pill pat-save-btn" id="add-user-btn">Save</button>
+            <button type="button" class="sf-btn-clear pat-cancel-btn" id="add-user-cancel-btn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

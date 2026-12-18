@@ -10,6 +10,7 @@ Run from the repository root:  .venv\\Scripts\\python.exe -m pytest app/tests
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,9 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+# The tests describe one voice model, whatever the local .env says (an empty value is never replaced by .env).
+os.environ["VOICE_DETECTOR_SECOND_MODEL"] = ""
 
 from fastapi.testclient import TestClient  # noqa: E402
 
