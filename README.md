@@ -1,5 +1,7 @@
 # Vox Sentinel
 
+**To run this project on your laptop, follow [SETUP.md](SETUP.md).**
+
 **An AI-driven acoustic intelligence system, built as an Advanced Database Management Systems (ADBMS) project on MongoDB.**
 
 > **Project status: Phase 5 — Schema Validation, Indexing & Optimization (complete, final review pending).**
